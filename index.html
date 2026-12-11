@@ -247,9 +247,8 @@ nav button.on svg{color:#d48a10}
 <script>
 /* ===== 分類・言葉の決まり ===== */
 const CATS=[
-  {n:'大和経営塾',c:'#2f6fe4'},
+  {n:'高志乃國示道塾',c:'#2f6fe4'},
   {n:'アチーブメント',c:'#e8930c'},
-  {n:'示道塾',c:'#8b5cf6'},
   {n:'社員のため',c:'#14a06f'},
   {n:'会・地域',c:'#e0457b'},
   {n:'日々の仕事',c:'#7b879f'}
@@ -290,7 +289,8 @@ async function load(){
   catch(e){syncErr=e.message;const c=localStorage.getItem('yr_cache');if(c&&!S.tasks.length)S=norm(JSON.parse(c));}
   setSync();render();
 }
-function norm(d){d=d||{};return{tasks:(d.tasks||[]).map(t=>({...t,imp:+t.imp||2})),goals:d.goals||[],people:d.people||[],contacts:d.contacts||[]};}
+const OLDCAT={'大和経営塾':'高志乃國示道塾','示道塾':'高志乃國示道塾'};const fixCat=x=>({...x,cat:OLDCAT[x.cat]||x.cat});
+function norm(d){d=d||{};return{tasks:(d.tasks||[]).map(t=>({...fixCat(t),imp:+t.imp||2})),goals:(d.goals||[]).map(fixCat),people:d.people||[],contacts:d.contacts||[]};}
 async function save(action,data){
   setSync('保存中…');
   try{const r=await call({action,data});if(!r.ok)throw new Error(r.error||'保存できませんでした');
@@ -371,7 +371,7 @@ function vHome(){
    <button class="tile" data-jump="wk"><div class="n">${wk.length}</div><div class="l">この7日</div></button>
    <button class="tile gold" data-goto="matrix"><div class="n">${q2.length}</div><div class="l">第二象限</div></button>
   </div>
-  <div class="quick"><input id="qin" placeholder="やることを一言で（例：専務と話す 12/20）" enterkeyhint="done"><button class="btn gold" id="qadd">足す</button></div>
+  <div class="quick"><input id="qin" placeholder="やることを一言で" enterkeyhint="done"><button class="btn gold" id="qadd">足す</button></div>
   ${chipsHTML()}
   <div class="hero" style="margin-top:6px"><h3>★ 次にやる3つ</h3>${top.length?`<div class="list">${top.map((t,i)=>card(t,{rank:i+1})).join('')}</div>`:'<div class="small" style="color:#cfd6ea">本人の分は、いまありません</div>'}</div>
   <h2 id="od">期限切れ <span class="cnt">${od.length}件</span></h2>${listHTML(bySort(od),{empty:'期限切れはありません 👏'})}
@@ -523,7 +523,7 @@ function openTask(id,preset){
   <div class="f"><label>分類</label>${optsHTML('cat',CATS.map(c=>({v:c.n,l:c.n,c:c.c})),t.cat,1)}</div>
   <div class="row2"><div class="f"><label>期限の日</label><input type="date" id="e_due" value="${dateOnly(t.due)}"></div><div class="f"><label>時刻（なくてよい）</label><input type="time" id="e_time" value="${timeOnly(t.due)}"></div></div>
   <div class="row2"><div class="f"><label>始める日（帯グラフ用）</label><input type="date" id="e_start" value="${dateOnly(t.start)}"></div>
-   <div class="f"><label>だれのため（社員の名前）</label><input id="e_person" value="${esc(t.person||'')}" list="plist" placeholder="例：専務"><datalist id="plist">${peopleAll().map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist></div></div>
+   <div class="f"><label>だれのため（社員の名前）</label><input id="e_person" value="${esc(t.person||'')}" list="plist"><datalist id="plist">${peopleAll().map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist></div></div>
   <div class="f"><label>つながる目標</label><select id="e_goal">${goals.map(g=>`<option value="${esc(g.v)}"${g.v===t.goal?' selected':''}>${esc(g.l)}</option>`).join('')}</select></div>
   <div class="row2"><div class="f"><label>担当</label>${optsHTML('who',[{v:'本人',l:'本人'},{v:'秘書',l:'こけーじゅ'},{v:'本人（秘書と一緒に）',l:'一緒に'}],t.who)}</div>
    <div class="f"><label>状態</label><select id="e_status">${['未着手','作業中','本人の確認待ち','完了','取りやめ'].map(s=>`<option${s===t.status||(s==='作業中'&&t.status==='進行中')?' selected':''}>${s}</option>`).join('')}</select></div></div>
@@ -544,12 +544,12 @@ function openTask(id,preset){
 }
 function bindOpts(){sh.querySelectorAll('.opts').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;g.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');}));}
 function openGoal(id){
-  const g=id?S.goals.find(x=>x.id===id):{id:'',title:'',cat:'大和経営塾',due:'',metric:'',target:'',current:'',note:'',order:''};
+  const g=id?S.goals.find(x=>x.id===id):{id:'',title:'',cat:'高志乃國示道塾',due:'',metric:'',target:'',current:'',note:'',order:''};
   openSheet(`<h3>${id?'目標を直す':'目標を足す'}<button class="btn ghost sm" data-close>×</button></h3>
   <div class="f"><label>目標</label><input id="g_title" value="${esc(g.title)}"></div>
   <div class="f"><label>分類</label>${optsHTML('cat',CATS.map(c=>({v:c.n,l:c.n,c:c.c})),g.cat,1)}</div>
   <div class="row2"><div class="f"><label>いつまで</label><input type="date" id="g_due" value="${dateOnly(g.due)}"></div><div class="f"><label>並び順（優先の番号）</label><input type="number" id="g_order" value="${esc(g.order)}"></div></div>
-  <div class="row2"><div class="f"><label>指標（数で追うなら）</label><input id="g_metric" value="${esc(g.metric||'')}" placeholder="例：回"></div><div class="f"><label>いま / 目標の数</label><div style="display:flex;gap:6px"><input type="number" id="g_cur" value="${esc(g.current)}"><input type="number" id="g_tg" value="${esc(g.target)}"></div></div></div>
+  <div class="row2"><div class="f"><label>指標（数で追うなら）</label><input id="g_metric" value="${esc(g.metric||'')}"></div><div class="f"><label>いま / 目標の数</label><div style="display:flex;gap:6px"><input type="number" id="g_cur" value="${esc(g.current)}"><input type="number" id="g_tg" value="${esc(g.target)}"></div></div></div>
   <div class="f"><label>メモ（なぜやるか・ゴールの姿）</label><textarea id="g_note">${esc(g.note||'')}</textarea></div>
   <div class="acts"><div class="r"><button class="btn ghost" data-close>やめる</button><button class="btn gold" id="g_save">保存</button></div></div>`);
   bindOpts();
@@ -562,8 +562,8 @@ function openTouch(name){
   openSheet(`<h3>${esc(name)}さんと関わった<button class="btn ghost sm" data-close>×</button></h3>
   <div class="f"><label>どんな関わり</label>${optsHTML('kind',KINDS.map(k=>({v:k,l:k})),KINDS[1])}</div>
   <div class="f"><label>日</label><input type="date" id="c_date" value="${ymd(new Date())}"></div>
-  <div class="f"><label>ひとことメモ（話したこと・様子）</label><textarea id="c_note" placeholder="例：現場の段取りを任せたいと伝えた。表情が明るかった"></textarea></div>
-  <div class="f"><label>次の一手（あれば。やることにも入ります）</label><input id="c_next" placeholder="例：来週、段取りの結果を聞く"></div>
+  <div class="f"><label>ひとことメモ（話したこと・様子）</label><textarea id="c_note"></textarea></div>
+  <div class="f"><label>次の一手（あれば。やることにも入ります）</label><input id="c_next"></div>
   <div class="f" id="c_nd" ><label>次の一手の期限</label><input type="date" id="c_ndue"></div>
   <div class="acts"><div class="r"><button class="btn ghost" data-close>やめる</button><button class="btn gold" id="c_save">記録する</button></div></div>`);
   bindOpts();
@@ -577,7 +577,7 @@ function openPerson(name){
   const p=name?(S.people.find(x=>x.name===name)||{name,role:'',every:14,note:''}):{name:'',role:'',every:14,note:''};
   openSheet(`<h3>${name?'人を直す':'人を足す'}<button class="btn ghost sm" data-close>×</button></h3>
   <div class="f"><label>名前</label><input id="p_name" value="${esc(p.name)}" ${name?'readonly':''}></div>
-  <div class="row2"><div class="f"><label>役割・立場</label><input id="p_role" value="${esc(p.role||'')}" placeholder="例：専務・現場の長"></div><div class="f"><label>何日に1回は関わりたいか</label><input type="number" id="p_every" value="${esc(p.every||14)}"></div></div>
+  <div class="row2"><div class="f"><label>役割・立場</label><input id="p_role" value="${esc(p.role||'')}"></div><div class="f"><label>何日に1回は関わりたいか</label><input type="number" id="p_every" value="${esc(p.every||14)}"></div></div>
   <div class="f"><label>メモ（いま見ていること）</label><textarea id="p_note">${esc(p.note||'')}</textarea></div>
   <div class="acts"><div class="r"><button class="btn ghost" data-close>やめる</button><button class="btn gold" id="p_save">保存</button></div></div>`);
   document.getElementById('p_save').onclick=()=>{const v=k=>document.getElementById(k).value.trim();const n={name:v('p_name'),role:v('p_role'),every:+v('p_every')||14,note:v('p_note')};if(!n.name)return;
