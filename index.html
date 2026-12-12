@@ -233,6 +233,22 @@ nav button.on svg{color:#d48a10}
 .five5 .btn.ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
 .f5n{flex:none;text-align:center;background:rgba(255,255,255,.12);border-radius:12px;padding:6px 10px}
 .f5n b{display:block;font-size:20px;line-height:1.1;color:var(--gold2)}.f5n span{font-size:10px}
+.compass{display:block;background:linear-gradient(135deg,#0f1440,#2a1d6e);color:#fff;border-radius:18px;padding:12px 14px;margin-top:10px;box-shadow:var(--sh);cursor:pointer}
+.cmh{display:flex;justify-content:space-between;align-items:center;font-weight:900;color:var(--gold2);font-size:14px}
+.cmr{font-weight:900;font-size:16px;margin-top:6px}
+.cmrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 4px}
+.cmrow div{background:rgba(255,255,255,.08);border-radius:10px;padding:6px 8px}
+.cmrow b{display:block;font-size:18px;color:var(--gold2);line-height:1.1}.cmrow span{font-size:10px;color:#cfd6ea}
+.cmk{margin-top:8px;font-size:12px}.cmk .vnum{color:#cfd6ea}.cmk .vbar{background:rgba(255,255,255,.15)}
+.cmtoday{margin-top:10px;border-top:1px dashed rgba(255,255,255,.25);padding-top:8px;font-size:13px;font-weight:700}
+.vsec{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.vsh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.vitem{padding:7px 0;border-bottom:1px dashed #eef0f5;cursor:pointer}
+.vt{font-weight:700;font-size:14px}
+.vbar{position:relative;height:8px;border-radius:5px;background:#edf0f6;margin-top:5px;overflow:visible}
+.vbar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.vbar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--gold);border-radius:1px}
+.vnum{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:2px}
 /* 長押しで並べ替え */
 .drag{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .drag.lift{position:relative;z-index:40;box-shadow:0 14px 34px rgba(10,19,48,.28);transform:scale(1.02);transition:none;opacity:.96}
@@ -263,7 +279,7 @@ nav button.on svg{color:#d48a10}
   <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9 17 20 6"/></svg>やること</button>
   <button data-v="matrix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity=".25"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>優先</button>
   <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M7 14h6M7 17h9"/></svg>日程</button>
-  <button data-v="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>目標</button>
+  <button data-v="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>羅針盤</button>
   <button data-v="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.6c2.4.2 4 1.8 4.6 4.6"/></svg>社員</button>
 </div></nav>
 
@@ -304,7 +320,7 @@ const KIND_OLD={'1対1で話した':'1on1','声をかけた':'声かけ','伝え
 const IMP={3:'高',2:'中',1:'低'};
 
 /* ===== 状態 ===== */
-let S={tasks:[],goals:[],people:[],contacts:[],checks:[],fives:[],parking:[]};
+let S={tasks:[],goals:[],people:[],contacts:[],checks:[],fives:[],parking:[],vision:[]};
 let V=localStorage.getItem('yr_v4')?(localStorage.getItem('yr_view')||'five'):'five';localStorage.setItem('yr_v4','1');
 let F={cat:'',showSec:localStorage.getItem('yr_sec')!=='0'};
 let PV={mode:'cal',month:null,sel:null};
@@ -338,12 +354,12 @@ async function load(){
 const OLDCAT={'大和経営塾':'Work','示道塾':'Work','高志乃國示道塾':'Work','社員のため':'Family','日々の仕事':'Work','アチーブメント':'Personal','会・地域':'Work'};
 const fixCat=x=>({...x,cat:OLDCAT[x.cat]||(CATS.some(c=>c.n===x.cat)?x.cat:'Work')});
 function norm(d){d=d||{};return{tasks:(d.tasks||[]).map(t=>({...fixCat(t),imp:+t.imp||2})),goals:(d.goals||[]).map(fixCat),
-  people:d.people||[],contacts:(d.contacts||[]).map(c=>({...c,kind:KIND_OLD[c.kind]||c.kind})),checks:d.checks||[],fives:d.fives||[],parking:d.parking||[]};}
+  people:d.people||[],contacts:(d.contacts||[]).map(c=>({...c,kind:KIND_OLD[c.kind]||c.kind})),checks:d.checks||[],fives:d.fives||[],parking:d.parking||[],vision:d.vision||[]};}
 async function save(action,data){
   setSync('保存中…');
   try{const r=await call({action,data});if(!r.ok)throw new Error(r.error||'保存できませんでした');
     lastSync=new Date();syncErr='';localStorage.setItem('yr_cache',JSON.stringify(S));
-    if(r.data&&r.data.id){const k={saveTask:'tasks',saveGoal:'goals',saveContact:'contacts',saveCheck:'checks',save5:'fives',savePark:'parking'}[action];
+    if(r.data&&r.data.id){const k={saveTask:'tasks',saveGoal:'goals',saveContact:'contacts',saveCheck:'checks',save5:'fives',savePark:'parking',saveVision:'vision'}[action];
       if(k){const i=S[k].findIndex(x=>x.id===r.data.id);if(i>=0){Object.assign(S[k][i],r.data);if(k==='tasks')S[k][i].imp=+S[k][i].imp||2;}}}}
   catch(e){syncErr='保存できませんでした：'+e.message;}
   setSync();
@@ -551,12 +567,12 @@ function ganttHTML(){
 function ring(p,c){const r=26,C=2*Math.PI*r;return `<div class="ring"><svg viewBox="0 0 62 62" width="62" height="62"><circle cx="31" cy="31" r="${r}" fill="none" stroke="#edf0f6" stroke-width="7"/><circle cx="31" cy="31" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 31 31)"/></svg><b>${Math.round(p*100)}%</b></div>`;}
 function vGoals(){
   const G=[...S.goals].filter(g=>!F.cat||g.cat===F.cat).sort((a,b)=>(+a.order||99)-(+b.order||99));
-  return `${chipsHTML()}<div class="hint">目標ごとに、つながっている「やること」と進み具合。指標のある目標は ＋ で数を進めます。<b>札を長押しすると、上下に動かして順番を入れ替えられます。</b></div>
+  return `${compassFull()}<h2>半年の目標 <span class="cnt">羅針盤に向かう、いまの目標</span></h2>${chipsHTML()}<div class="hint">目標ごとに、つながっている「やること」と進み具合。指標のある目標は ＋ で数を進めます。<b>札を長押しすると、上下に動かして順番を入れ替えられます。</b></div>
   <div class="goals" data-sort="goals">${G.map((g,gi)=>{const c=catColor(g.cat),T=S.tasks.filter(t=>t.goal===g.id&&t.status!=='取りやめ'),dn=T.filter(t=>t.status==='完了').length;
     const tg=+g.target||0,cur=+g.current||0,p=tg?Math.min(1,cur/tg):(T.length?dn/T.length:0),open=ranked(T);
     return `<div class="goal drag" style="--c:${c}" data-key="${esc(g.id)}"><div class="gtop">${ring(p,c)}<div style="flex:1;min-width:0">
       <div class="gtt" data-goal="${esc(g.id)}">${g.order?`<span class="gord">${esc(g.order)}</span>`:''}${esc(g.title)}</div>
-      <div class="gmet">${g.cat?`<span class="pill" style="--c:${c}"><i></i>${esc(g.cat)}</span> `:''}${g.due?'〆 '+fmtDue(g.due):''}</div>
+      <div class="gmet">${g.cat?`<span class="pill" style="--c:${c}"><i></i>${esc(g.cat)}</span> `:''}${g.due?'〆 '+fmtDue(g.due):''}${(()=>{const v=S.vision.find(x=>x.id===g.vision);return v?` <span class="kk" style="background:#fff3dc;color:#8a5a00">🧭 ${esc(v.title)}</span>`:'';})()}</div>
       ${tg?`<div class="ctr"><button data-gm="${esc(g.id)}">−</button><b>${cur} / ${tg}</b><span class="small">${esc(g.metric||'')}</span><button data-gp="${esc(g.id)}">＋</button></div>`:`<div class="gmet">やること ${dn}/${T.length} 件おわり${g.metric?'・'+esc(g.metric):''}</div>`}
     </div><span class="handle" title="長押しで並べ替え">⋮⋮</span></div>
     ${g.note?`<div class="small" style="margin-top:6px">${esc(g.note)}</div>`:''}
@@ -650,6 +666,7 @@ function v5(){
   const egoTop=Object.entries(egos).sort((a,b)=>b[1]-a[1]).slice(0,4);
   const PK=S.parking.filter(pkOpen).sort((a,b)=>PK_ST.indexOf(b.status)-PK_ST.indexOf(a.status)||String(b.date).localeCompare(String(a.date)));
   return `${banner()}${greetHTML()}
+  ${compassMini()}
   ${checkHTML()}
   ${fiveTodayHTML()}
   <h2>パーキングロット <span class="cnt">${PK.length}件</span><button class="btn ghost sm" data-pknew="1" style="margin-left:auto">＋ 足す</button></h2>
@@ -760,6 +777,49 @@ function copy5(){const from=rangeFrom();
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>showCopy(t));else showCopy(t);}
 function showCopy(t){openSheet(`<h3>例会の準備用<button class="btn ghost sm" data-close>×</button></h3><div class="f"><textarea style="min-height:50vh">${esc(t)}</textarea></div><div class="small">長押しで全部選んでコピーしてください</div>`);}
 
+/* ===== 羅針盤（経営計画書・大和経営塾の3年後の目標） =====
+   中身（数字）はスプレッドシートのシート「ビジョン」にだけ置く。画面のファイルには書かない
+   kind: 理念・ビジョン・言葉（スローガン）・3年後・今期（七つの柱） */
+const VK_DUE={'3年後':'2029-07-31','今期':'2027-07-31'};
+const VK_START={'3年後':'2026-08-01','今期':'2026-08-01'};
+const VK_LABEL={'3年後':'3年後（第35期末）','今期':'今期（第33期）七つの柱'};
+const visOf=k=>S.vision.filter(v=>v.kind===k).sort((a,b)=>(+a.order||99)-(+b.order||99));
+function elapsed(k){const s=d0(VK_START[k]),e=d0(VK_DUE[k]);if(!s||!e)return null;return Math.max(0,Math.min(1,(today0()-s)/(e-s)));}
+function daysLeft(k){const e=d0(VK_DUE[k]);return e?Math.round((e-today0())/864e5):null;}
+function visBar(v){const tg=+v.target,cur=v.current===''||v.current==null?null:+v.current,el=elapsed(v.kind);
+  if(!tg)return `<div class="small" style="margin-top:2px">${esc(v.detail||'')}</div>`;
+  const p=cur===null?0:Math.max(0,Math.min(1,cur/tg)),ahead=cur!==null&&el!==null&&p>=el;
+  const col=cur===null?'#c3cad8':ahead?'var(--green)':'var(--amber)';
+  return `<div class="vbar"><i style="width:${(p*100).toFixed(0)}%;background:${col}"></i>${el!==null?`<b style="left:${(el*100).toFixed(1)}%"></b>`:''}</div>
+   <div class="vnum"><span>${cur===null?'いま（未入力）':'いま '+esc(v.current)+esc(v.unit||'')}</span><span>${cur===null?'':Math.round(p*100)+'%'}</span><span>目標 ${esc(v.target)}${esc(v.unit||'')}</span></div>`;}
+function visItem(v){return `<div class="vitem" data-vis="${esc(v.id)}"><div class="vt">${esc(v.title)}</div>${visBar(v)}</div>`;}
+/* 毎日見る小さな羅針盤（5% の画面） */
+function compassMini(){if(!S.vision.length)return'';
+  const ri=visOf('理念')[0],vs=visOf('ビジョン')[0],sl=visOf('言葉')[0];
+  const y3=visOf('3年後').filter(v=>+v.target),pil=visOf('今期');
+  const dayN=Math.floor(today0()/864e5),todayPil=pil.length?pil[dayN%pil.length]:null;
+  return `<div class="compass" data-goto="goals"><div class="cmh"><span>🧭 羅針盤</span><span class="small" style="color:#cfd6ea">押すと全体</span></div>
+   ${ri?`<div class="cmr">${esc(ri.title)}</div>`:''}${vs?`<div class="small" style="color:#dfe5f5;margin-top:2px">${esc(vs.title)}</div>`:''}${sl?`<div class="small" style="color:var(--gold2);margin-top:2px">${esc(sl.title)}</div>`:''}
+   <div class="cmrow"><div><b>${daysLeft('3年後')}</b><span>日 3年後まで</span></div><div><b>${daysLeft('今期')}</b><span>日 今期末まで</span></div><div><b>${Math.round((elapsed('今期')||0)*100)}%</b><span>今期の経過</span></div></div>
+   ${y3.slice(0,3).map(v=>`<div class="cmk"><span>${esc(v.title)}</span>${visBar(v)}</div>`).join('')}
+   ${todayPil?`<div class="cmtoday"><span class="small" style="color:var(--gold2)">今日の柱</span> ${esc(todayPil.title)}<div class="small" style="color:#cfd6ea">今日の5%やひと声は、この柱とつながっている？</div></div>`:''}</div>`;}
+/* 羅針盤の全体（目標の画面の上） */
+function compassFull(){if(!S.vision.length)return `<div class="empty">羅針盤（理念・3年後・今期の七つの柱）はまだ入っていません。スプレッドシートのシート「ビジョン」に入ります。</div>`;
+  const ri=visOf('理念'),vs=visOf('ビジョン'),sl=visOf('言葉');
+  return `<div class="ck" style="margin-top:0"><h3><span>🧭 羅針盤</span><span class="small">押すと「いま」を直せます</span></h3>
+   ${[...ri,...vs,...sl].map(v=>`<div class="vitem" data-vis="${esc(v.id)}"><div class="small">${esc(v.kind==='言葉'?'今期のスローガン':v.kind)}</div><div class="vt">${esc(v.title)}</div>${v.detail?`<div class="small">${esc(v.detail)}</div>`:''}</div>`).join('')}
+   ${['3年後','今期'].map(k=>{const L=visOf(k);return L.length?`<div class="vsec"><div class="vsh"><b>${VK_LABEL[k]}</b><span class="small">あと${daysLeft(k)}日・経過${Math.round((elapsed(k)||0)*100)}%（棒の縦線）</span></div>${L.map(visItem).join('')}</div>`:'';}).join('')}
+   <div class="small" style="margin-top:8px">棒の色：緑＝時間の経過より先に進んでいる、黄＝遅れている、灰＝「いま」が未入力。</div></div>`;}
+function openVis(id){const v=S.vision.find(x=>x.id===id);if(!v)return;
+  openSheet(`<h3>${esc(v.kind==='今期'?'今期の柱':v.kind)}<button class="btn ghost sm" data-close>×</button></h3>
+   <div class="f"><label>中身</label><input id="v_t" value="${esc(v.title)}"></div>
+   <div class="f"><label>説明</label><textarea id="v_d">${esc(v.detail||'')}</textarea></div>
+   ${v.kind==='3年後'||v.kind==='今期'?`<div class="row2"><div class="f"><label>いま</label><input id="v_c" inputmode="decimal" value="${esc(v.current||'')}"></div><div class="f"><label>目標（数で追うとき）</label><div style="display:flex;gap:6px"><input id="v_g" inputmode="decimal" value="${esc(v.target||'')}"><input id="v_u" value="${esc(v.unit||'')}" placeholder="単位" style="width:70px"></div></div></div>`:''}
+   <div class="acts"><div class="r"><button class="btn ghost" data-close>やめる</button><button class="btn gold" id="v_s">保存</button></div></div>`);
+  document.getElementById('v_s').onclick=()=>{const g=k=>{const e=document.getElementById(k);return e?e.value.trim():undefined;};
+    Object.assign(v,{title:g('v_t')||v.title,detail:g('v_d')});if(g('v_c')!==undefined)Object.assign(v,{current:g('v_c'),target:g('v_g'),unit:g('v_u')});
+    closeSheet();render();save('saveVision',v);};}
+
 /* ===== 描く ===== */
 function render(){
   const d=new Date();document.getElementById('hdate').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日（'+WD[d.getDay()]+'）';
@@ -832,11 +892,12 @@ function openGoal(id){
   <div class="f"><label>分類</label>${optsHTML('cat',CATS.map(c=>({v:c.n,l:c.n+'（'+c.j+'）',c:c.c})),g.cat,1)}<div class="small" style="margin-top:4px">${CATS.map(c=>`<b>${c.n}</b> ${c.q}（${c.ex}）`).join('<br>')}</div></div>
   <div class="row2"><div class="f"><label>いつまで</label><input type="date" id="g_due" value="${dateOnly(g.due)}"></div><div class="f"><label>並び順（優先の番号）</label><input type="number" id="g_order" value="${esc(g.order)}"></div></div>
   <div class="row2"><div class="f"><label>指標（数で追うなら）</label><input id="g_metric" value="${esc(g.metric||'')}"></div><div class="f"><label>いま / 目標の数</label><div style="display:flex;gap:6px"><input type="number" id="g_cur" value="${esc(g.current)}"><input type="number" id="g_tg" value="${esc(g.target)}"></div></div></div>
+  <div class="f"><label>つながる羅針盤（3年後・今期の柱）</label><select id="g_vis"><option value="">（なし）</option>${[...visOf('3年後'),...visOf('今期')].map(v=>`<option value="${esc(v.id)}"${v.id===g.vision?' selected':''}>${esc((v.kind==='今期'?'今期｜':'3年後｜')+v.title)}</option>`).join('')}</select></div>
   <div class="f"><label>メモ（なぜやるか・ゴールの姿）</label><textarea id="g_note">${esc(g.note||'')}</textarea></div>
   <div class="acts">${id?`<button class="btn red sm" data-gdel="${esc(g.id)}">この目標を削除</button>`:''}<div class="r"><button class="btn ghost" data-close>やめる</button><button class="btn gold" id="g_save">保存</button></div></div>`);
   bindOpts();
   document.getElementById('g_save').onclick=()=>{const v=k=>document.getElementById(k).value.trim();
-    const n={...g,title:v('g_title'),cat:(sh.querySelector('[data-name="cat"] .on')||{}).dataset?.val||'',due:v('g_due'),order:v('g_order'),metric:v('g_metric'),current:v('g_cur'),target:v('g_tg'),note:v('g_note')};
+    const n={...g,title:v('g_title'),cat:(sh.querySelector('[data-name="cat"] .on')||{}).dataset?.val||'',due:v('g_due'),order:v('g_order'),metric:v('g_metric'),current:v('g_cur'),target:v('g_tg'),note:v('g_note'),vision:document.getElementById('g_vis').value};
     if(!n.title)return;if(!id){n.id=newId('G');if(!n.order)n.order=String(S.goals.length+1);S.goals.push(n);}else Object.assign(g,n);closeSheet();render();save('saveGoal',id?g:n);};
 }
 function bumpGoal(id,d){const g=S.goals.find(x=>x.id===id);if(!g)return;g.current=Math.max(0,(+g.current||0)+d);render();save('saveGoal',g);}
@@ -930,7 +991,7 @@ function openSettings(){
 
 /* クリックをまとめて受ける */
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-done],[data-open],[data-cat],[data-sec],[data-goto],[data-jump],[data-pm],[data-mon],[data-day],[data-goal],[data-gp],[data-gm],[data-addgoal],[data-touch],[data-ptask],[data-pedit],[data-close],[data-cancel],[data-gdel],[data-pdel],[data-ck],[data-ckopen],[data-f5],[data-f5new],[data-f5days],[data-f5copy],[data-pk],[data-pknew],#gutAdd,[data-psort],[data-pplace],#qadd,#newGoal,#newPerson');
+  const el=e.target.closest('[data-done],[data-open],[data-cat],[data-sec],[data-goto],[data-jump],[data-pm],[data-mon],[data-day],[data-goal],[data-gp],[data-gm],[data-addgoal],[data-touch],[data-ptask],[data-pedit],[data-close],[data-cancel],[data-gdel],[data-pdel],[data-ck],[data-ckopen],[data-f5],[data-f5new],[data-f5days],[data-f5copy],[data-pk],[data-pknew],[data-vis],#gutAdd,[data-psort],[data-pplace],#qadd,#newGoal,#newPerson');
   if(!el)return;const d=el.dataset;
   if(DR.justDragged&&Date.now()-DR.justDragged<400)return;
   if(d.f5)return open5(d.f5);
@@ -939,6 +1000,7 @@ document.addEventListener('click',e=>{
   if(d.f5copy)return copy5();
   if(d.pk)return openPark(d.pk);
   if(d.pknew)return openPark(null);
+  if(d.vis)return openVis(d.vis);
   if(el.id==='gutAdd')return gutAdd();
   if(d.ckopen){F.ckOpen=1;return render();}
   if(d.ck)return setCheck(d.ck,+d.cv);
