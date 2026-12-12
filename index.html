@@ -279,11 +279,14 @@ nav button.on svg{color:#d48a10}
 
 <script>
 /* ===== 分類・言葉の決まり ===== */
-/* EO の 5% リフレクションの3つの領域で分ける */
+/* EO の 5% リフレクションの3つの領域で分ける
+   Work＝何をしていたか（仕事だけでなく PTA・子どもの送り迎えも）
+   Family＝誰と共に・誰のためにしていたか（家族だけでなく社員・仲間も）
+   Personal＝それをしていたのは、どんな自分か（考え・感情・反応の癖） */
 const CATS=[
-  {n:'Work',j:'仕事',c:'#2f6fe4'},
-  {n:'Family',j:'家族',c:'#e0457b'},
-  {n:'Personal',j:'自分',c:'#14a06f'}
+  {n:'Work',j:'していること',q:'何をしていたか',ex:'仕事・PTA・送り迎え',c:'#2f6fe4'},
+  {n:'Family',j:'誰と・誰のため',q:'誰と共に・誰のためにしていたか',ex:'家族・社員・仲間',c:'#e0457b'},
+  {n:'Personal',j:'どんな自分',q:'それをしていたのは、どんな自分か',ex:'考え・感情・反応の癖',c:'#14a06f'}
 ];
 const catColor=n=>(CATS.find(c=>c.n===n)||{c:'#7b879f'}).c;
 const DONE=['完了','取りやめ'];
@@ -324,7 +327,7 @@ async function load(){
   setSync();render();
 }
 /* 前の分類は Work・Family・Personal に読みかえる */
-const OLDCAT={'大和経営塾':'Work','示道塾':'Work','高志乃國示道塾':'Work','社員のため':'Work','日々の仕事':'Work','アチーブメント':'Personal','会・地域':'Personal'};
+const OLDCAT={'大和経営塾':'Work','示道塾':'Work','高志乃國示道塾':'Work','社員のため':'Family','日々の仕事':'Work','アチーブメント':'Personal','会・地域':'Work'};
 const fixCat=x=>({...x,cat:OLDCAT[x.cat]||(CATS.some(c=>c.n===x.cat)?x.cat:'Work')});
 function norm(d){d=d||{};return{tasks:(d.tasks||[]).map(t=>({...fixCat(t),imp:+t.imp||2})),goals:(d.goals||[]).map(fixCat),
   people:d.people||[],contacts:(d.contacts||[]).map(c=>({...c,kind:KIND_OLD[c.kind]||c.kind})),checks:d.checks||[]};}
@@ -441,7 +444,7 @@ function greetHTML(){const h=new Date().getHours(),td=ymd(today0());
 function wfpHTML(){const wk=new Date(today0());wk.setDate(wk.getDate()-6);
   return `<div class="wfp">${CATS.map(c=>{const o=S.tasks.filter(t=>t.cat===c.n&&isOpen(t)&&(F.showSec||!isSec(t))).length;
     const d=S.tasks.filter(t=>t.cat===c.n&&t.status==='完了'&&d0(t.doneAt)>=wk).length;
-    return `<button class="wfpb${F.cat===c.n?' on':''}" style="--c:${c.c}" data-cat="${F.cat===c.n?'':c.n}"><div class="l">${c.n}・${c.j}</div><div class="n">${o}</div><div class="l">この7日で ${d}件おわり</div></button>`;}).join('')}</div>`;}
+    return `<button class="wfpb${F.cat===c.n?' on':''}" style="--c:${c.c}" data-cat="${F.cat===c.n?'':c.n}"><div class="l" style="font-weight:700">${c.n}</div><div class="n">${o}</div><div class="l" style="line-height:1.3">${c.ex}</div><div class="l">7日で${d}件済</div></button>`;}).join('')}</div>`;}
 /* 今日の調子（EO の 5% リフレクションと同じ 1〜10） */
 const todayCheck=()=>S.checks.find(c=>dateOnly(c.date)===ymd(today0()));
 function sparkSVG(vals,c){const W=100,H=28,n=vals.length;if(!n)return'';const xs=i=>n===1?W/2:i*(W-6)/(n-1)+3,ys=v=>H-3-(v-1)/9*(H-6);
@@ -455,8 +458,8 @@ function checkHTML(){const c=todayCheck()||{},done=c.work&&c.family&&c.personal;
   if(done&&!F.ckOpen)return `<button class="ck" data-ckopen="1" style="display:flex;width:100%;border:0;align-items:center;gap:10px;text-align:left">
    <span style="font-weight:700;font-size:13px">今日の調子</span>${CATS.map(k=>`<span class="pill" style="--c:${k.c}"><i></i>${k.n} ${esc(c[key[k.n]])}</span>`).join('')}
    <span class="small" style="margin-left:auto">直す ›</span></button>`;
-  return `<div class="ck"><h3><span>今日の調子 <span class="small" style="font-weight:400">Work・Family・Personal を 1〜10 で</span></span>${done?'<span class="small" style="color:var(--green);font-weight:700">✓ 記録ずみ</span>':''}</h3>
-   ${CATS.map(k=>`<div class="ckrow" style="--c:${k.c}"><div class="lb">${k.n}</div><div class="sc">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-ck="${key[k.n]}" data-cv="${v}" class="${+c[key[k.n]]===v?'on':''}">${v}</button>`).join('')}</div></div>`).join('')}
+  return `<div class="ck"><h3><span>今日の調子 <span class="small" style="font-weight:400">3つの問いに 1〜10 で</span></span>${done?'<span class="small" style="color:var(--green);font-weight:700">✓ 記録ずみ</span>':''}</h3>
+   ${CATS.map(k=>`<div class="small" style="margin-top:8px">${k.q}</div><div class="ckrow" style="--c:${k.c};margin-top:3px"><div class="lb">${k.n}</div><div class="sc">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-ck="${key[k.n]}" data-cv="${v}" class="${+c[key[k.n]]===v?'on':''}">${v}</button>`).join('')}</div></div>`).join('')}
    <div class="quick" style="margin-top:8px"><input id="ckNote" placeholder="ひとこと（いちばん良かったこと・気がかり）" value="${esc(c.note||'')}"></div>
    ${S.checks.length?`<div class="spark">${CATS.map(k=>`<div><div class="sl"><span>${k.n}</span><span>2週間</span></div>${sparkSVG(days.map(d=>+(by[d]||{})[key[k.n]]||0),k.c)}</div>`).join('')}</div>`:''}</div>`;}
 function setCheck(k,v){let c=todayCheck();if(!c){c={id:'R-'+ymd(today0()).replace(/-/g,''),date:ymd(today0()),work:'',family:'',personal:'',note:''};S.checks.push(c);}
@@ -625,7 +628,7 @@ function openTask(id,preset){
   openSheet(`<h3>${id?'やることを直す':'やることを足す'}<button class="btn ghost sm" data-close>×</button></h3>
   <div class="f"><label>題</label><input id="e_title" value="${esc(t.title)}" placeholder="何をするかを一言で"></div>
   <div class="f"><label>重要度</label>${optsHTML('imp',[{v:3,l:'高'},{v:2,l:'中'},{v:1,l:'低'}],t.imp)}</div>
-  <div class="f"><label>分類</label>${optsHTML('cat',CATS.map(c=>({v:c.n,l:c.n+'（'+c.j+'）',c:c.c})),t.cat,1)}</div>
+  <div class="f"><label>分類</label>${optsHTML('cat',CATS.map(c=>({v:c.n,l:c.n+'（'+c.j+'）',c:c.c})),t.cat,1)}<div class="small" style="margin-top:4px">${CATS.map(c=>`<b>${c.n}</b> ${c.q}（${c.ex}）`).join('<br>')}</div></div>
   <div class="row2"><div class="f"><label>期限の日</label><input type="date" id="e_due" value="${dateOnly(t.due)}"></div><div class="f"><label>時刻（なくてよい）</label><input type="time" id="e_time" value="${timeOnly(t.due)}"></div></div>
   <div class="row2"><div class="f"><label>始める日（帯グラフ用）</label><input type="date" id="e_start" value="${dateOnly(t.start)}"></div>
    <div class="f"><label>だれのため（社員の名前）</label><input id="e_person" value="${esc(t.person||'')}" list="plist"><datalist id="plist">${peopleAll().map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist></div></div>
@@ -652,7 +655,7 @@ function openGoal(id){
   const g=id?S.goals.find(x=>x.id===id):{id:'',title:'',cat:F.cat||'Work',due:'',metric:'',target:'',current:'',note:'',order:''};
   openSheet(`<h3>${id?'目標を直す':'目標を足す'}<button class="btn ghost sm" data-close>×</button></h3>
   <div class="f"><label>目標</label><input id="g_title" value="${esc(g.title)}"></div>
-  <div class="f"><label>分類</label>${optsHTML('cat',CATS.map(c=>({v:c.n,l:c.n+'（'+c.j+'）',c:c.c})),g.cat,1)}</div>
+  <div class="f"><label>分類</label>${optsHTML('cat',CATS.map(c=>({v:c.n,l:c.n+'（'+c.j+'）',c:c.c})),g.cat,1)}<div class="small" style="margin-top:4px">${CATS.map(c=>`<b>${c.n}</b> ${c.q}（${c.ex}）`).join('<br>')}</div></div>
   <div class="row2"><div class="f"><label>いつまで</label><input type="date" id="g_due" value="${dateOnly(g.due)}"></div><div class="f"><label>並び順（優先の番号）</label><input type="number" id="g_order" value="${esc(g.order)}"></div></div>
   <div class="row2"><div class="f"><label>指標（数で追うなら）</label><input id="g_metric" value="${esc(g.metric||'')}"></div><div class="f"><label>いま / 目標の数</label><div style="display:flex;gap:6px"><input type="number" id="g_cur" value="${esc(g.current)}"><input type="number" id="g_tg" value="${esc(g.target)}"></div></div></div>
   <div class="f"><label>メモ（なぜやるか・ゴールの姿）</label><textarea id="g_note">${esc(g.note||'')}</textarea></div>
@@ -675,7 +678,7 @@ function openTouch(name){
   document.getElementById('c_save').onclick=()=>{const v=k=>document.getElementById(k).value.trim();
     const c={id:newId('C'),date:v('c_date')||ymd(new Date()),person:name,kind:(sh.querySelector('[data-name="kind"] .on')||{}).dataset?.val||'',note:v('c_note'),next:v('c_next')};
     S.contacts.push(c);save('saveContact',c);
-    if(c.next){const t={id:newId('T'),title:c.next+'（'+name+'さん）',cat:'Work',goal:'',person:name,who:'本人',start:'',due:v('c_ndue'),status:'未着手',imp:2,impBy:'me',note:'関わりの記録から（'+c.date+'）',created:ymd(new Date()),from:'アプリ'};S.tasks.push(t);save('saveTask',t);}
+    if(c.next){const t={id:newId('T'),title:c.next+'（'+name+'さん）',cat:'Family',goal:'',person:name,who:'本人',start:'',due:v('c_ndue'),status:'未着手',imp:2,impBy:'me',note:'関わりの記録から（'+c.date+'）',created:ymd(new Date()),from:'アプリ'};S.tasks.push(t);save('saveTask',t);}
     closeSheet();render();toast(name+'さんとの関わりを記録しました');};
 }
 function lastKind(name){const c=S.contacts.filter(x=>x.person===name).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];return c&&KINDS.includes(c.kind)?c.kind:KINDS[0];}
@@ -745,7 +748,7 @@ function openSettings(){
   ${IN_GAS?'<div class="small" style="margin-bottom:10px">いまは Google の中で開いています。つなぎ先の入力はいりません。</div>':`<div class="f"><label>つなぎ先（Apps Script のウェブアプリの URL）</label><input id="s_api" value="${esc(c.api)}" placeholder="https://script.google.com/macros/s/…/exec"></div>`}
   <div class="f"><label>合言葉</label><input id="s_key" value="${esc(c.key)}" type="password" autocomplete="off"></div>
   <div class="f"><label><input type="checkbox" id="s_sec" ${F.showSec?'checked':''} style="width:auto"> こけーじゅ（秘書）の分も表示する</label></div>
-  <div class="small">データは Google スプレッドシート「やること帳データ」に入ります。分類は EO の 5% リフレクションと同じ Work・Family・Personal の3つです。こけーじゅは見回りのたびに、このデータとやること帳（tasks.md）を合わせます。</div>
+  <div class="small">データは Google スプレッドシート「やること帳データ」に入ります。分類は EO の 5% リフレクションと同じ3つです。Work＝何をしていたか（仕事・PTA・送り迎えも）、Family＝誰と共に・誰のために（家族・社員・仲間も）、Personal＝それをしていたのは、どんな自分か（考え・感情・反応の癖）。こけーじゅは見回りのたびに、このデータとやること帳（tasks.md）を合わせます。</div>
   <div class="acts"><div class="r"><button class="btn ghost" data-close>やめる</button><button class="btn gold" id="s_save">保存して読み直す</button></div></div>`);
   document.getElementById('s_save').onclick=()=>{const a=document.getElementById('s_api');if(a)localStorage.setItem('yr_api',a.value.trim());
     localStorage.setItem('yr_key',document.getElementById('s_key').value.trim());F.showSec=document.getElementById('s_sec').checked;localStorage.setItem('yr_sec',F.showSec?'1':'0');closeSheet();load();};
@@ -778,14 +781,14 @@ document.addEventListener('click',e=>{
   if(d.gm)return bumpGoal(d.gm,-1);
   if(d.addgoal){const g=S.goals.find(x=>x.id===d.addgoal);return openTask(null,{goal:g.id,cat:g.cat});}
   if(d.touch)return openTouch(d.touch);
-  if(d.ptask)return openTask(null,{person:d.ptask,cat:'Work'});
+  if(d.ptask)return openTask(null,{person:d.ptask,cat:'Family'});
   if(d.pedit)return openPerson(d.pedit);
   if(el.id==='qadd')return quickAdd();
   if(el.id==='newGoal')return openGoal(null);
   if(el.id==='newPerson')return openPerson(null);
 });
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{V=b.dataset.v;localStorage.setItem('yr_view',V);render();scrollTo(0,0);});
-document.getElementById('fab').onclick=()=>openTask(null,V==='people'?{cat:'Work'}:F.cat?{cat:F.cat}:null);
+document.getElementById('fab').onclick=()=>openTask(null,V==='people'?{cat:'Family'}:F.cat?{cat:F.cat}:null);
 document.getElementById('btnSet').onclick=openSettings;
 document.getElementById('btnReload').onclick=load;
 document.getElementById('toastUndo').onclick=()=>{if(undoFn)undoFn();document.getElementById('toast').classList.remove('show');};
