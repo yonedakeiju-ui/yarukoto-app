@@ -226,6 +226,12 @@ nav button.on svg{color:#d48a10}
 .spark svg{width:100%;height:28px;display:block}
 .nudge{display:flex;align-items:center;gap:10px;background:#f0faf5;border:1px solid #c9ecdb;border-radius:14px;padding:10px 12px;margin-top:10px}
 .nudge .av{width:38px;height:38px;font-size:15px}
+.five5{background:linear-gradient(135deg,#2a1a5e,#13245a);color:#fff;border-radius:18px;padding:14px;margin-top:10px;box-shadow:var(--sh)}
+.five5 .f5t{font-weight:900;font-size:15px;color:var(--gold2)}
+.five5 .task{box-shadow:none}
+.five5 .btn.ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+.f5n{flex:none;text-align:center;background:rgba(255,255,255,.12);border-radius:12px;padding:6px 10px}
+.f5n b{display:block;font-size:20px;line-height:1.1;color:var(--gold2)}.f5n span{font-size:10px}
 /* 長押しで並べ替え */
 .drag{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .drag.lift{position:relative;z-index:40;box-shadow:0 14px 34px rgba(10,19,48,.28);transform:scale(1.02);transition:none;opacity:.96}
@@ -253,6 +259,7 @@ nav button.on svg{color:#d48a10}
 
 <nav><div class="in">
   <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9 17 20 6"/></svg>今日</button>
+  <button data-v="five"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M9.5 12.5h5M12 10v5" stroke-width="1.6"/></svg>5%</button>
   <button data-v="matrix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity=".25"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>優先</button>
   <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M7 14h6M7 17h9"/></svg>日程</button>
   <button data-v="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>目標</button>
@@ -296,7 +303,7 @@ const KIND_OLD={'1対1で話した':'1on1','声をかけた':'声かけ','伝え
 const IMP={3:'高',2:'中',1:'低'};
 
 /* ===== 状態 ===== */
-let S={tasks:[],goals:[],people:[],contacts:[],checks:[]};
+let S={tasks:[],goals:[],people:[],contacts:[],checks:[],fives:[]};
 let V=localStorage.getItem('yr_view')||'home';
 let F={cat:'',showSec:localStorage.getItem('yr_sec')!=='0'};
 let PV={mode:'cal',month:null,sel:null};
@@ -330,12 +337,12 @@ async function load(){
 const OLDCAT={'大和経営塾':'Work','示道塾':'Work','高志乃國示道塾':'Work','社員のため':'Family','日々の仕事':'Work','アチーブメント':'Personal','会・地域':'Work'};
 const fixCat=x=>({...x,cat:OLDCAT[x.cat]||(CATS.some(c=>c.n===x.cat)?x.cat:'Work')});
 function norm(d){d=d||{};return{tasks:(d.tasks||[]).map(t=>({...fixCat(t),imp:+t.imp||2})),goals:(d.goals||[]).map(fixCat),
-  people:d.people||[],contacts:(d.contacts||[]).map(c=>({...c,kind:KIND_OLD[c.kind]||c.kind})),checks:d.checks||[]};}
+  people:d.people||[],contacts:(d.contacts||[]).map(c=>({...c,kind:KIND_OLD[c.kind]||c.kind})),checks:d.checks||[],fives:d.fives||[]};}
 async function save(action,data){
   setSync('保存中…');
   try{const r=await call({action,data});if(!r.ok)throw new Error(r.error||'保存できませんでした');
     lastSync=new Date();syncErr='';localStorage.setItem('yr_cache',JSON.stringify(S));
-    if(r.data&&r.data.id){const k={saveTask:'tasks',saveGoal:'goals',saveContact:'contacts',saveCheck:'checks'}[action];
+    if(r.data&&r.data.id){const k={saveTask:'tasks',saveGoal:'goals',saveContact:'contacts',saveCheck:'checks',save5:'fives'}[action];
       if(k){const i=S[k].findIndex(x=>x.id===r.data.id);if(i>=0){Object.assign(S[k][i],r.data);if(k==='tasks')S[k][i].imp=+S[k][i].imp||2;}}}}
   catch(e){syncErr='保存できませんでした：'+e.message;}
   setSync();
@@ -407,6 +414,7 @@ function vHome(){
   return `${banner()}${greetHTML()}
   ${wfpHTML()}
   ${checkHTML()}
+  ${fiveTodayHTML()}
   ${nudgeHTML()}
   <div class="tiles" style="margin-top:10px">
    <button class="tile red" data-jump="od"><div class="n">${od.length}</div><div class="l">期限切れ</div></button>
@@ -428,7 +436,7 @@ function doneRecent(){const d=visible().filter(t=>!isOpen(t)).sort((a,b)=>String
 function activeDays(){const s=new Set();
   S.checks.forEach(c=>c.date&&s.add(dateOnly(c.date)));
   S.tasks.forEach(t=>t.doneAt&&t.status==='完了'&&s.add(dateOnly(t.doneAt)));
-  S.contacts.forEach(c=>c.date&&s.add(dateOnly(c.date)));return s;}
+  S.contacts.forEach(c=>c.date&&s.add(dateOnly(c.date)));S.fives.forEach(f=>f.date&&s.add(dateOnly(f.date)));return s;}
 function streak(){const s=activeDays(),d=today0();if(!s.has(ymd(d)))d.setDate(d.getDate()-1);let n=0;
   while(s.has(ymd(d))){n++;d.setDate(d.getDate()-1);}return n;}
 function greetHTML(){const h=new Date().getHours(),td=ymd(today0());
@@ -588,12 +596,115 @@ function vPeople(){
      <div class="pact"><button class="btn sm" data-touch="${esc(p.name)}">関わった</button><button class="btn ghost sm" data-ptask="${esc(p.name)}">＋ やること</button><button class="btn ghost sm" data-pedit="${esc(p.name)}">直す</button></div></div>`).join('')||'<div class="empty">まだ誰もいません</div>'}</div>
   <div style="margin-top:12px"><button class="btn ghost" id="newPerson">＋ 人を足す</button></div>`;}
 
+/* ===== 毎日の5%（EO の 5% リフレクション） =====
+   5%とは状況ではなく、思考・感情・信念・ひらめき・自己認識。
+   流れは 2026-12-02 にけーじゅさんと作った進め方：感情（0秒ジャッジ）→出来事→自己要因→感情の源泉→エゴ→発見とポテンシャル→タイトル */
+const AREAS=[...CATS.map(c=>({n:c.n,c:c.c,q:c.q})),{n:'次の30〜60日',c:'#8b5cf6',q:'これから来るものへの予感・不安・期待'}];
+const areaColor=n=>(AREAS.find(a=>a.n===n)||{c:'#7b879f'}).c;
+const EMOS=['喜び','感謝','安心','誇り','ワクワク','愛おしさ','怒り','いら立ち','悲しみ','さみしさ','怖れ','不安','焦り','恥','罪悪感','むなしさ','疲れ','迷い'];
+const EGOS=['認められたい','正しくありたい','コントロールしたい','自分がやらねば','嫌われたくない','負けたくない','失うのが怖い','見捨てられたくない','完璧でいたい','楽をしたい','先に答えを出したい','弱さを見せたくない'];
+const FQ=[
+ {k:'cause',l:'自己要因',q:'この出来事を引き起こした、自分自身の要因は何だと思う？',ph:'自分側の要因として捉え直すと…'},
+ {k:'source',l:'感情の源泉',q:'なぜ、その感情が生まれたのだと思う？',ph:'その奥にある思い・信念は…'},
+ {k:'ego',l:'エゴ',q:'ここから見つかったエゴ（0秒で浮かぶ執着や恐れ）は？',ph:'近いものを下から選んでもよい',chips:1},
+ {k:'discovery',l:'発見とポテンシャル',q:'どんな発見があった？ そのエゴを一度横に置いたとき、自分の中にどんな新しい力が開く？',ph:'発見は… 開いた力は…'}
+];
+const today5=()=>S.fives.filter(f=>dateOnly(f.date)===ymd(today0()));
+function fiveCardHTML(f,o={}){const c=areaColor(f.area);
+  return `<div class="task" style="--c:${c};cursor:pointer" data-f5="${esc(f.id)}"><div class="tb"><div class="ttl">${esc(f.title||f.five||f.event||'（題なし）')}</div>
+   <div class="meta"><span class="pill" style="--c:${c}"><i></i>${esc(f.area||'')}</span><span>${fmtDue(f.date)}</span>${f.emotions?`<span>${esc(f.emotions)}</span>`:''}${f.depth==='deep'?'<span class="kk">深掘り</span>':''}</div>
+   ${o.full&&f.event?`<div class="small" style="margin-top:4px">${esc(f.event)}</div>`:''}</div></div>`;}
+function fiveTodayHTML(){const T=today5();
+  return `<div class="five5"><div style="display:flex;align-items:center;gap:8px"><div style="flex:1"><div class="f5t">今日の5%</div>
+    <div class="small" style="color:#cfd6ea">状況ではなく、いま心の内側でいちばん動いていること</div></div><div class="f5n"><b>${fiveStreak()}</b><span>日つづけて</span></div></div>
+   ${T.length?`<div class="list" style="margin-top:10px">${T.map(f=>fiveCardHTML(f)).join('')}</div>`:''}
+   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn gold" data-f5new="light" style="flex:1">${T.length?'もう1つ書く':'1分で書く'}</button><button class="btn ghost" data-f5new="deep" style="flex:1">深く書く（5分）</button></div></div>`;}
+function fiveStreak(){const s=new Set(S.fives.map(f=>dateOnly(f.date))),d=today0();if(!s.has(ymd(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(ymd(d))){n++;d.setDate(d.getDate()-1);}return n;}
+let FV={days:30};
+function v5(){
+  const from=new Date(today0());from.setDate(from.getDate()-FV.days+1);
+  const L=S.fives.filter(f=>d0(f.date)>=from).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.at||'').localeCompare(String(a.at||'')));
+  const C=S.checks.filter(c=>d0(c.date)>=from);
+  const key={Work:'work',Family:'family',Personal:'personal'};
+  const stat=CATS.map(k=>{const v=C.map(c=>({d:c.date,v:+c[key[k.n]]})).filter(x=>x.v);if(!v.length)return{k,avg:null};
+    const avg=v.reduce((a,b)=>a+b.v,0)/v.length,hi=v.reduce((a,b)=>b.v>a.v?b:a),lo=v.reduce((a,b)=>b.v<a.v?b:a);return{k,avg,hi,lo,n:v.length};});
+  const emo={};L.forEach(f=>String(f.emotions||'').split(/[、,・\s]+/).filter(Boolean).forEach(e=>emo[e]=(emo[e]||0)+1));
+  const emoTop=Object.entries(emo).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const egos={};L.forEach(f=>EGOS.forEach(g=>{if(String(f.ego||'').includes(g))egos[g]=(egos[g]||0)+1;}));
+  const egoTop=Object.entries(egos).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  return `${fiveTodayHTML()}
+  <h2>ふり返り <span class="cnt">${L.length}件</span></h2>
+  <div class="seg"><button data-f5days="7" class="${FV.days===7?'on':''}">7日</button><button data-f5days="30" class="${FV.days===30?'on':''}">30日</button><button data-f5days="90" class="${FV.days===90?'on':''}">90日</button></div>
+  <div class="ck"><h3><span>3つの領域の調子 <span class="small" style="font-weight:400">「今日の調子」の平均と、いちばん高い日・低い日</span></span></h3>
+   ${stat.map(s=>`<div class="ckrow" style="--c:${s.k.c};align-items:flex-start"><div class="lb">${s.k.n}</div><div style="flex:1;font-size:12px">${s.avg===null?'<span class="small">記録なし</span>':
+     `<b style="font-size:16px;color:${s.k.c}">${s.avg.toFixed(1)}</b> <span class="small">（${s.n}日）</span>　高 ${s.hi.v}（${fmtDue(s.hi.d)}）・低 ${s.lo.v}（${fmtDue(s.lo.d)}）${fiveOn(s.k.n,s.lo.d)}`}</div></div>`).join('')}
+   ${emoTop.length?`<div class="small" style="margin-top:10px">よく出た感情：${emoTop.map(([e,n])=>`<b style="color:var(--ink)">${esc(e)}</b> ${n}`).join('・')}</div>`:''}
+   ${egoTop.length?`<div class="small" style="margin-top:4px">よく出たエゴ：${egoTop.map(([e,n])=>`<b style="color:var(--ink)">${esc(e)}</b> ${n}`).join('・')}</div>`:''}
+   <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-f5copy="1">月例会の準備用に写す</button><span class="small" style="align-self:center">この期間の5%を、領域ごとにまとめて写します</span></div></div>
+  ${AREAS.map(a=>{const A=L.filter(f=>f.area===a.n);return A.length?`<h2><span style="color:${a.c}">●</span> ${a.n} <span class="cnt">${A.length}件・${esc(a.q)}</span></h2><div class="list">${A.map(f=>fiveCardHTML(f,{full:1})).join('')}</div>`:'';}).join('')||'<div class="empty" style="margin-top:10px">この期間の5%はまだありません。毎日1つ、1分から。</div>'}
+  <div class="hint" style="margin-top:14px">ここに書くのは、けーじゅさん自身の5%だけ。フォーラムのほかのメンバーの名前や打ち明けた話は書かないでください。</div>`;}
+function fiveOn(area,d){const f=S.fives.find(x=>x.area===area&&dateOnly(x.date)===dateOnly(d));return f?` → <a data-f5="${esc(f.id)}" style="color:var(--navy);text-decoration:underline">${esc(f.title||'その日の5%')}</a>`:'';}
+/* 書く（1問ずつ） */
+let F5=null;
+function open5(id,depth){
+  const f=id?{...S.fives.find(x=>x.id===id)}:{id:'',date:ymd(today0()),area:'',emotions:'',event:'',five:'',cause:'',source:'',ego:'',discovery:'',title:'',depth:depth||'light'};
+  if(id&&!f.date)return;
+  const steps=['feel','event',...(f.depth==='deep'?FQ.map(q=>q.k):['five']),'title'];
+  F5={f,steps,i:id?0:0,isNew:!id};step5();}
+function step5(){const {f,steps,i}=F5,s=steps[i],n=steps.length;let body='';
+  const ta=(k,ph)=>`<div class="f"><textarea id="f5in" data-k="${k}" style="min-height:120px" placeholder="${esc(ph||'')}">${esc(f[k]||'')}</textarea></div>`;
+  if(s==='feel')body=`<div class="f"><label>どの領域？</label><div class="opts" id="f5area">${AREAS.map(a=>`<button type="button" class="opt${f.area===a.n?' on':''}" style="--c:${a.c}" data-val="${esc(a.n)}"><i></i>${esc(a.n)}</button>`).join('')}</div>
+     <div class="small" style="margin-top:4px">${AREAS.map(a=>`<b>${esc(a.n)}</b> ${esc(a.q)}`).join('<br>')}</div></div>
+    <div class="f"><label>いま、いちばん強く動いている感情は？（0秒で。いくつでも）</label><div class="opts" id="f5emo">${EMOS.map(e=>`<button type="button" class="opt${String(f.emotions).split(/[、,]/).includes(e)?' on':''}" data-val="${e}">${e}</button>`).join('')}</div>
+     <input id="f5emoX" style="margin-top:6px" placeholder="ほかの言葉があれば（、で区切る）" value="${esc(String(f.emotions||'').split(/[、,]/).filter(x=>x&&!EMOS.includes(x)).join('、'))}"></div>`;
+  else if(s==='event')body=`<div class="small" style="margin-bottom:6px">その感情の引き金になった出来事は？ 思考で加工せず、そのまま。</div>${ta('event','例：〇〇の場面で、△△と言われて…')}`;
+  else if(s==='five')body=`<div class="small" style="margin-bottom:6px">その奥にある、いちばん大事な5%は？ 状況ではなく、自分の思考・感情・信念・気づき。</div>${ta('five','本当は…／自分は…と思っていた／気づいたのは…')}`;
+  else if(s==='title')body=`<div class="small" style="margin-bottom:6px">この5%の本質をつく題をつけるなら？</div><div class="f"><input id="f5in" data-k="title" value="${esc(f.title||'')}" placeholder="一言で"></div>`;
+  else{const q=FQ.find(x=>x.k===s);body=`<div class="small" style="margin-bottom:6px">${esc(q.q)}</div>${ta(q.k,q.ph)}${q.chips?`<div class="opts" id="f5ego">${EGOS.map(g=>`<button type="button" class="opt${String(f.ego||'').includes(g)?' on':''}" data-val="${g}">${g}</button>`).join('')}</div>`:''}`;}
+  const lbl={feel:'感情',event:'出来事',five:'5%',title:'題'}[s]||FQ.find(x=>x.k===s).l;
+  openSheet(`<h3><span>今日の5% <span class="small" style="font-weight:400">${i+1}/${n}・${lbl}</span></span><button class="btn ghost sm" data-close>×</button></h3>
+   <div class="weeks" style="margin:0 0 12px">${steps.map((x,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+   ${body}
+   <div class="acts">${i>0?'<button class="btn ghost" id="f5back">戻る</button>':''}${!F5.isNew?'<button class="btn red sm" id="f5del">消す</button>':''}
+    <div class="r">${i<n-1?'<button class="btn ghost sm" id="f5save">ここで保存</button><button class="btn gold" id="f5next">次へ</button>':'<button class="btn gold" id="f5save">保存</button>'}</div></div>`);
+  const take=()=>{const el=document.getElementById('f5in');if(el)f[el.dataset.k]=el.value.trim();
+    if(s==='feel'){const a=sh.querySelector('#f5area .on');f.area=a?a.dataset.val:f.area;
+      const es=[...sh.querySelectorAll('#f5emo .on')].map(b=>b.dataset.val),x=document.getElementById('f5emoX').value.split(/[、,]/).map(v=>v.trim()).filter(Boolean);f.emotions=[...es,...x].join('、');}};
+  sh.querySelectorAll('#f5area').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;g.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');}));
+  sh.querySelectorAll('#f5emo').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)b.classList.toggle('on');}));
+  sh.querySelectorAll('#f5ego').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const t=document.getElementById('f5in');
+    if(!t.value.includes(b.dataset.val))t.value=(t.value?t.value+'、':'')+b.dataset.val;b.classList.add('on');}));
+  const inp=document.getElementById('f5in');if(inp&&!/Mobi/.test(navigator.userAgent))inp.focus();
+  const nx=document.getElementById('f5next');if(nx)nx.onclick=()=>{take();if(s==='feel'&&!f.area){toast('領域を1つ選んでください');return;}F5.i++;step5();};
+  const bk=document.getElementById('f5back');if(bk)bk.onclick=()=>{take();F5.i--;step5();};
+  document.getElementById('f5save').onclick=()=>{take();save5();};
+  const dl=document.getElementById('f5del');if(dl)dl.onclick=()=>{if(!confirm('この5%を消しますか？'))return;const id=f.id;S.fives=S.fives.filter(x=>x.id!==id);closeSheet();render();
+    call({action:'delete5',data:{id}}).then(r=>{if(!r.ok)throw new Error(r.error);toast('消しました');}).catch(e=>{syncErr='消せませんでした：'+e.message;setSync();});};
+}
+function save5(){const f=F5.f;if(!f.area)f.area='Personal';
+  if(!f.event&&!f.five&&!f.emotions&&!f.title){closeSheet();return;}
+  if(!f.id){f.id='F-'+ymd(today0()).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,5).toUpperCase();S.fives.push(f);}
+  else{const i=S.fives.findIndex(x=>x.id===f.id);if(i>=0)S.fives[i]=f;}
+  closeSheet();render();save('save5',f);toast(F5.isNew?'5%を残しました。'+fiveStreak()+'日つづいています':'直しました');F5=null;}
+function copy5(){const from=new Date(today0());from.setDate(from.getDate()-FV.days+1);
+  const L=S.fives.filter(f=>d0(f.date)>=from).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const key={Work:'work',Family:'family',Personal:'personal'},C=S.checks.filter(c=>d0(c.date)>=from);
+  let t=`5%リフレクション（${fmtDue(ymd(from))}〜${fmtDue(ymd(today0()))}）\n`;
+  AREAS.forEach(a=>{const A=L.filter(f=>f.area===a.n);const v=key[a.n]?C.map(c=>+c[key[a.n]]).filter(Boolean):[];
+    if(!A.length&&!v.length)return;t+=`\n■ ${a.n}（${a.q}）${v.length?`　調子 平均${(v.reduce((x,y)=>x+y,0)/v.length).toFixed(1)}・高${Math.max(...v)}・低${Math.min(...v)}`:''}\n`;
+    A.forEach(f=>{t+=`・${fmtDue(f.date)}「${f.title||'（題なし）'}」\n  感情：${f.emotions||'-'}\n  出来事：${f.event||'-'}\n`;
+      if(f.five)t+=`  5%：${f.five}\n`;if(f.cause)t+=`  自己要因：${f.cause}\n`;if(f.source)t+=`  感情の源泉：${f.source}\n`;if(f.ego)t+=`  エゴ：${f.ego}\n`;if(f.discovery)t+=`  発見とポテンシャル：${f.discovery}\n`;});});
+  const done=()=>toast('写しました。メモやLINEに貼りつけられます');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>showCopy(t));else showCopy(t);}
+function showCopy(t){openSheet(`<h3>月例会の準備用<button class="btn ghost sm" data-close>×</button></h3><div class="f"><textarea style="min-height:50vh">${esc(t)}</textarea></div><div class="small">長押しで全部選んでコピーしてください</div>`);}
+
 /* ===== 描く ===== */
 function render(){
   const d=new Date();document.getElementById('hdate').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日（'+WD[d.getDay()]+'）';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V));
-  const f={home:vHome,matrix:vMatrix,plan:vPlan,goals:vGoals,people:vPeople}[V]||vHome;
+  const f={home:vHome,five:v5,matrix:vMatrix,plan:vPlan,goals:vGoals,people:vPeople}[V]||vHome;
   document.getElementById('main').innerHTML=f();
+  document.getElementById('fab').style.display=V==='five'?'none':'';
   const q=document.getElementById('qin');if(q)q.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)quickAdd();};
   const cn=document.getElementById('ckNote');if(cn){cn.onchange=()=>saveCheckNote(cn.value.trim());cn.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){cn.blur();}};}
 }
@@ -756,9 +867,13 @@ function openSettings(){
 
 /* クリックをまとめて受ける */
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-done],[data-open],[data-cat],[data-sec],[data-goto],[data-jump],[data-pm],[data-mon],[data-day],[data-goal],[data-gp],[data-gm],[data-addgoal],[data-touch],[data-ptask],[data-pedit],[data-close],[data-cancel],[data-gdel],[data-pdel],[data-ck],[data-ckopen],[data-psort],[data-pplace],#qadd,#newGoal,#newPerson');
+  const el=e.target.closest('[data-done],[data-open],[data-cat],[data-sec],[data-goto],[data-jump],[data-pm],[data-mon],[data-day],[data-goal],[data-gp],[data-gm],[data-addgoal],[data-touch],[data-ptask],[data-pedit],[data-close],[data-cancel],[data-gdel],[data-pdel],[data-ck],[data-ckopen],[data-f5],[data-f5new],[data-f5days],[data-f5copy],[data-psort],[data-pplace],#qadd,#newGoal,#newPerson');
   if(!el)return;const d=el.dataset;
   if(DR.justDragged&&Date.now()-DR.justDragged<400)return;
+  if(d.f5)return open5(d.f5);
+  if(d.f5new)return open5(null,d.f5new);
+  if(d.f5days){FV.days=+d.f5days;return render();}
+  if(d.f5copy)return copy5();
   if(d.ckopen){F.ckOpen=1;return render();}
   if(d.ck)return setCheck(d.ck,+d.cv);
   if(d.gdel)return delGoal(d.gdel);
