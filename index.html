@@ -411,12 +411,12 @@ async function save(action,data){
   setSync();
 }
 /* ===== アプリのバージョン（直すたびに1つ上げる。version.json の ver も同じ数にする） ===== */
-const APP_VER=1,APP_DATE='2026-12-13',APP_NOTE='5%の画面を5%だけに。羅針盤は売上・利益をやめ、社員との関わりと技術の導入を上に';
+const APP_VER=2,APP_DATE='2026-12-13',APP_NOTE='バージョンの表示を v2 の形に';
 let NEWVER=null;
 function checkUpdate(){if(IN_GAS||window.__DEMO__||location.protocol!=='https:')return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(+v.ver>APP_VER){NEWVER=v;showUpd();}}).catch(()=>{});}
 function showUpd(){let b=document.getElementById('updbar');if(!b){b=document.createElement('div');b.id='updbar';document.body.appendChild(b);}
-  b.innerHTML=`<div><b>新しいバージョン${+NEWVER.ver}があります</b><div class="small">${esc(NEWVER.note||'')}</div></div><button class="btn gold sm" id="updGo">更新する</button>`;
+  b.innerHTML=`<div><b>新しい v${+NEWVER.ver} があります</b><div class="small">${esc(NEWVER.note||'')}</div></div><button class="btn gold sm" id="updGo">更新する</button>`;
   document.getElementById('updGo').onclick=updateApp;}
 async function updateApp(){toast('最新のバージョンに入れ替えています…');
   try{if(window.caches){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)));}
@@ -427,7 +427,7 @@ function setSync(msg){
   if(msg){el.textContent=msg;return;}
   if(!window.__DEMO__&&!IN_GAS&&!cfg().api){el.innerHTML='未設定';return;}
   if(syncErr){el.innerHTML='<span style="color:#ffb3ab">⚠ '+esc(syncErr).slice(0,24)+'</span>';return;}
-  el.innerHTML=(lastSync?'同期 '+hm(lastSync):'')+'<br>バージョン'+APP_VER;
+  el.innerHTML=(lastSync?'同期 '+hm(lastSync):'')+'<br>v'+APP_VER;
 }
 
 /* ===== 日付 ===== */
@@ -1164,7 +1164,7 @@ function openSettings(){
   const c=cfg();
   openSheet(`<h3>設定<button class="btn ghost sm" data-close>×</button></h3>
   ${IN_GAS?'<div class="small" style="margin-bottom:10px">いまは Google の中で開いています。つなぎ先の入力はいりません。</div>':`<div class="f"><label>つなぎ先（Apps Script のウェブアプリの URL）</label><input id="s_api" value="${esc(c.api)}" placeholder="https://script.google.com/macros/s/…/exec"></div>`}
-  <div class="ver"><div><b>いまはバージョン${APP_VER}</b>（${fmtDue(APP_DATE)}）<div class="small">${esc(APP_NOTE)}</div></div><button class="btn gold sm" id="s_upd">アプリを最新にする</button></div>
+  <div class="ver"><div><b>いまは v${APP_VER}</b>（${fmtDue(APP_DATE)}）<div class="small">${esc(APP_NOTE)}</div></div><button class="btn gold sm" id="s_upd">アプリを最新にする</button></div>
   <div class="small" style="margin:-4px 0 12px">新しいバージョンが出ると、画面の下に「更新する」が出ます。押せば入れ替わります。アプリを消して入れ直す必要はありません。</div>
   <div class="f"><label>合言葉</label><input id="s_key" value="${esc(c.key)}" type="password" autocomplete="off"></div>
   <div class="f"><label><input type="checkbox" id="s_sec" ${F.showSec?'checked':''} style="width:auto"> こけーじゅ（秘書）の分も表示する</label></div>
