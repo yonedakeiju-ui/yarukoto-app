@@ -411,7 +411,7 @@ async function save(action,data){
   setSync();
 }
 /* ===== アプリのバージョン（直すたびに1つ上げる。version.json の ver も同じ数にする） ===== */
-const APP_VER=2,APP_DATE='2026-12-13',APP_NOTE='バージョンの表示を v2 の形に';
+const APP_VER=3,APP_DATE='2026-12-13',APP_NOTE='5%の「どこにつながる？」を、いまの羅針盤（まず行動で・アファメーションの3つ）に合わせた';
 let NEWVER=null;
 function checkUpdate(){if(IN_GAS||window.__DEMO__||location.protocol!=='https:')return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(+v.ver>APP_VER){NEWVER=v;showUpd();}}).catch(()=>{});}
@@ -761,7 +761,7 @@ function v5(){
      `<b style="font-size:16px;color:${s.h.c}">${s.avg.toFixed(1)}</b> <span class="small">（${s.n}日）</span>　高 ${s.hi.v}（${fmtDue(s.hi.d)}）・低 ${s.lo.v}（${fmtDue(s.lo.d)}）${fiveOnDay(s.lo.d)}`}</div></div>`).join('')}
    ${emoTop.length?`<div class="small" style="margin-top:10px">よく出た感情：${emoTop.map(([e,n])=>`<b style="color:var(--ink)">${esc(e)}</b> ${n}`).join('・')}</div>`:''}
    ${egoTop.length?`<div class="small" style="margin-top:4px">よく出たエゴ：${egoTop.map(([e,n])=>`<b style="color:var(--ink)">${esc(e)}</b> ${n}`).join('・')}</div>`:''}
-   ${(()=>{const m={};L.forEach(f=>{const c=chainOf(f.link).find(x=>x.v);if(c)m[c.v.title]=(m[c.v.title]||0)+1;});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,4);return e.length?`<div class="small" style="margin-top:4px">5%がつながった先：${e.map(([k,n])=>`<b style="color:var(--ink)">${esc(k.slice(0,16))}</b> ${n}`).join('・')}</div>`:'';})()}
+   ${(()=>{const m={};L.forEach(f=>{const c=chainOf(f.link).find(x=>x.v),k=newLinkLabel(f.link)||(c&&c.v.title);if(k)m[k]=(m[k]||0)+1;});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,4);return e.length?`<div class="small" style="margin-top:4px">5%がつながった先：${e.map(([k,n])=>`<b style="color:var(--ink)">${esc(k.slice(0,16))}</b> ${n}`).join('・')}</div>`:'';})()}
    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-f5copy="1">例会の準備用に写す</button><span class="small" style="align-self:center">フォーラムの5%シートと同じ並びで写します</span></div></div>
   ${AREAS.map(a=>{const A=L.filter(f=>f.area===a.n);return A.length?`<h2><span style="color:${a.c}">●</span> ${a.n} <span class="cnt">${A.length}件・${esc(a.q)}</span></h2><div class="list">${A.map(f=>fiveCardHTML(f,{full:1})).join('')}</div>`:'';}).join('')||'<div class="empty" style="margin-top:10px">この期間の5%はまだありません。毎日1つ、1分から。</div>'}
   <div class="hint" style="margin-top:14px">ここに書くのは、けーじゅさん自身の5%だけ。フォーラムのほかのメンバーの名前や打ち明けた話は書かないでください。</div>`;}
@@ -997,10 +997,15 @@ function openVis(id,kind){const isNew=!id;const v=id?S.vision.find(x=>x.id===id)
   const dl=document.getElementById('v_del');if(dl)dl.onclick=()=>{if(!confirm('「'+v.title.slice(0,20)+'」を消しますか？下につながっていたものは「まだつながっていない」に戻ります'))return;
     S.vision=S.vision.filter(x=>x.id!==v.id);S.vision.forEach(x=>{if(x.up===v.id)x.up='';});S.goals.forEach(x=>{if(x.vision===v.id)x.vision='';});S.fives.forEach(x=>{if(x.link===v.id)x.link='';});
     closeSheet();render();call({action:'deleteVision',data:{id:v.id}}).then(r=>{if(!r.ok)throw new Error(r.error);toast('消しました');}).catch(e=>{syncErr='消せませんでした：'+e.message;setSync();});};}
+/* 5%の「どこにつながる？」は、いまの羅針盤の上から（まず行動で → アファメーションの3つ）を先に出す（2026-12-13 けーじゅさん） */
+const ACT_LINKS=[{id:'ACT:people',t:'社員との関わり'},{id:'ACT:tech',t:'技術の導入'}];
+function affLinks(){return AFA.map(a=>{const p=affOf('かけら').filter(x=>x.area===a.n).sort((x,y)=>String(y.date).localeCompare(String(x.date)))[0];
+  const h=p?String(p.text||'').split('\n')[0].trim():'';return{id:'AFF:'+a.n,t:(h&&h.length<=20?h:a.j)+'（'+a.j+'）'};});}
+function newLinkLabel(id){if(!id)return'';const x=[...ACT_LINKS,...affLinks()].find(i=>i.id===id);return x?x.t:'';}
 /* 5%・目標で「どこにつながる？」を選ぶ一覧 */
 function linkOptions(sel,withGoals){const grp=(lab,arr,f)=>arr.length?`<optgroup label="${lab}">${arr.map(x=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(f(x))}</option>`).join('')}</optgroup>`:'';
   const cut=s=>String(s).length>34?String(s).slice(0,34)+'…':String(s);
-  return `<option value="">（まだ選ばない）</option>${withGoals?grp('半年の目標',[...S.goals].sort((a,b)=>(+a.order||99)-(+b.order||99)),g=>cut(g.title)):''}${grp('今期の柱',visOf('今期'),v=>cut(v.title))}${grp('3年後',visOf('3年後'),v=>cut(v.title))}${grp('突き抜けた未来',visOf('未来'),v=>cut(v.title))}`;}
+  return `<option value="">（まだ選ばない）</option>${withGoals?grp('🧭 まず行動で',ACT_LINKS,x=>x.t)+grp('✦ アファメーション',affLinks(),x=>x.t):''}${withGoals?grp('半年の目標',[...S.goals].sort((a,b)=>(+a.order||99)-(+b.order||99)),g=>cut(g.title)):''}${grp('今期の柱',visOf('今期'),v=>cut(v.title))}${grp('3年後',visOf('3年後'),v=>cut(v.title))}${grp('突き抜けた未来',visOf('未来'),v=>cut(v.title))}`;}
 
 /* ===== 描く ===== */
 function render(){
