@@ -204,6 +204,8 @@ nav button.on svg{color:#d48a10}
 .toast{position:fixed;left:50%;bottom:calc(150px + var(--safeb));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 14px;border-radius:12px;z-index:60;display:none;gap:12px;align-items:center;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .toast.show{display:flex}
 .toast button{background:none;border:0;color:var(--gold2);font-weight:700}
+#updbar{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:#0f1440;color:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3)}#updbar .small{color:#cfd6ea}
+.ver{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#f4f1ff;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
 .banner{background:#fff6e0;border:1px solid #f5d08a;color:#7a5200;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:10px}
 .small{font-size:12px;color:var(--sub)}
 /* 毎日の入口 */
@@ -239,6 +241,12 @@ nav button.on svg{color:#d48a10}
 .five5 .btn.ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
 .f5n{flex:none;text-align:center;background:rgba(255,255,255,.12);border-radius:12px;padding:6px 10px}
 .f5n b{display:block;font-size:20px;line-height:1.1;color:var(--gold2)}.f5n span{font-size:10px}
+.act{background:linear-gradient(135deg,#0f1440,#2a1d6e);color:#fff;border-radius:18px;padding:12px 14px;margin-top:10px;box-shadow:var(--sh)}
+.acth{font-weight:900;color:var(--gold2);font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}.acth .small{color:#cfd6ea}
+.acb{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer}.acb .small{color:#cfd6ea}
+.act1{font-weight:900;font-size:14px}.acn{display:flex;align-items:baseline;gap:4px;margin-top:4px}.acn b{font-size:24px;color:var(--gold2)}.acn span{font-size:12px;color:#cfd6ea;margin-right:10px}
+.acb .weeks i{background:rgba(255,255,255,.15)}.acb .weeks i.on{background:var(--gold2)}
+.acv{border-top:1px dashed rgba(255,255,255,.2);padding-top:6px;margin-top:6px}.acv .vt{font-weight:700;font-size:13px}
 .compass{display:block;background:linear-gradient(135deg,#0f1440,#2a1d6e);color:#fff;border-radius:18px;padding:12px 14px;margin-top:10px;box-shadow:var(--sh);cursor:pointer}
 .cmh{display:flex;justify-content:space-between;align-items:center;font-weight:900;color:var(--gold2);font-size:14px}
 .cmr{font-weight:900;font-size:16px;margin-top:6px}
@@ -389,8 +397,10 @@ async function load(){
 /* 前の分類は Work・Family・Personal に読みかえる */
 const OLDCAT={'大和経営塾':'Work','示道塾':'Work','高志乃國示道塾':'Work','社員のため':'Family','日々の仕事':'Work','アチーブメント':'Personal','会・地域':'Work'};
 const fixCat=x=>({...x,cat:OLDCAT[x.cat]||(CATS.some(c=>c.n===x.cat)?x.cat:'Work')});
+/* 売上・利益は行動のあとからついてくるもの。羅針盤には出さない（2026-12-13 けーじゅさん）。シート「ビジョン」には残る */
+const isMoney=v=>/売上|利益/.test(String(v.title||''));
 function norm(d){d=d||{};return{tasks:(d.tasks||[]).map(t=>({...fixCat(t),imp:+t.imp||2})),goals:(d.goals||[]).map(fixCat),
-  people:d.people||[],contacts:(d.contacts||[]).map(c=>({...c,kind:KIND_OLD[c.kind]||c.kind})),checks:d.checks||[],fives:d.fives||[],parking:d.parking||[],vision:(d.vision||[]).map(v=>({up:'',when:'',...v})),aff:d.aff||[]};}
+  people:d.people||[],contacts:(d.contacts||[]).map(c=>({...c,kind:KIND_OLD[c.kind]||c.kind})),checks:d.checks||[],fives:d.fives||[],parking:d.parking||[],vision:(d.vision||[]).filter(v=>!isMoney(v)).map(v=>({up:'',when:'',...v})),aff:d.aff||[]};}
 async function save(action,data){
   setSync('保存中…');
   try{const r=await call({action,data});if(!r.ok)throw new Error(r.error||'保存できませんでした');
@@ -400,12 +410,24 @@ async function save(action,data){
   catch(e){syncErr='保存できませんでした：'+e.message;}
   setSync();
 }
+/* ===== アプリのバージョン（直すたびに1つ上げる。version.json の ver も同じ数にする） ===== */
+const APP_VER=1,APP_DATE='2026-12-13',APP_NOTE='5%の画面を5%だけに。羅針盤は売上・利益をやめ、社員との関わりと技術の導入を上に';
+let NEWVER=null;
+function checkUpdate(){if(IN_GAS||window.__DEMO__||location.protocol!=='https:')return;
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(+v.ver>APP_VER){NEWVER=v;showUpd();}}).catch(()=>{});}
+function showUpd(){let b=document.getElementById('updbar');if(!b){b=document.createElement('div');b.id='updbar';document.body.appendChild(b);}
+  b.innerHTML=`<div><b>新しいバージョン${+NEWVER.ver}があります</b><div class="small">${esc(NEWVER.note||'')}</div></div><button class="btn gold sm" id="updGo">更新する</button>`;
+  document.getElementById('updGo').onclick=updateApp;}
+async function updateApp(){toast('最新のバージョンに入れ替えています…');
+  try{if(window.caches){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)));}
+    if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(r=>r.unregister()));}}catch(e){}
+  location.replace(location.pathname+'?v='+(NEWVER?NEWVER.ver:APP_VER)+'&t='+Date.now());}
 function setSync(msg){
   const el=document.getElementById('sync');
   if(msg){el.textContent=msg;return;}
   if(!window.__DEMO__&&!IN_GAS&&!cfg().api){el.innerHTML='未設定';return;}
   if(syncErr){el.innerHTML='<span style="color:#ffb3ab">⚠ '+esc(syncErr).slice(0,24)+'</span>';return;}
-  el.innerHTML=lastSync?'同期 '+hm(lastSync):'';
+  el.innerHTML=(lastSync?'同期 '+hm(lastSync):'')+'<br>バージョン'+APP_VER;
 }
 
 /* ===== 日付 ===== */
@@ -726,8 +748,6 @@ function v5(){
   const egoTop=Object.entries(egos).sort((a,b)=>b[1]-a[1]).slice(0,4);
   const PK=S.parking.filter(pkOpen).sort((a,b)=>PK_ST.indexOf(b.status)-PK_ST.indexOf(a.status)||String(b.date).localeCompare(String(a.date)));
   return `${banner()}${greetHTML()}
-  ${affHTML()}
-  ${compassMini()}
   ${checkHTML()}
   ${fiveTodayHTML()}
   <h2>パーキングロット <span class="cnt">${PK.length}件</span><button class="btn ghost sm" data-pknew="1" style="margin-left:auto">＋ 足す</button></h2>
@@ -919,6 +939,22 @@ function goalPct(g){const T=S.tasks.filter(t=>t.goal===g.id&&t.status!=='取り�
 function goalNode(g){const {p,T,dn}=goalPct(g),op=T.filter(isOpen);
   return `<div class="mn kg"><div class="mnb" data-goal="${esc(g.id)}"><span class="mtag">半年の目標</span><div class="vt">${esc(g.title)} <span class="small">${Math.round(p*100)}%</span></div>
    <div class="small">やること ${dn}/${T.length} 済${op.length?'・次：'+esc(ranked(op)[0].title):''}</div></div></div>`;}
+/* 羅針盤のいちばん上：数字より先に、行動（社員との関わり・技術の導入） */
+const isTech=v=>/技術|工法|新商品|ドローン|AI/.test(String(v.title||''));
+function actHTML(){
+  const P=peopleStats(),all=P.length,mon=new Date(today0());mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+  const f30=new Date(today0());f30.setDate(f30.getDate()-29);
+  const wk=new Set(S.contacts.filter(c=>d0(c.date)>=mon).map(c=>c.person)).size,n30=S.contacts.filter(c=>d0(c.date)>=f30).length;
+  const late=P.filter(p=>p.days===null||p.days>p.ev).slice(0,3);
+  const TV=S.vision.filter(isTech).sort((a,b)=>(a.kind===b.kind?0:a.kind==='今期'?-1:1)||(+a.order||99)-(+b.order||99));
+  return `<div class="act"><div class="acth">🧭 まず行動で <span class="small">売上・利益は、あとからついてくる</span></div>
+   <div class="acb" data-goto="people"><div class="act1">👥 社員との関わり</div>
+    <div class="acn"><b>${wk}</b><span>/ ${all}人 今週</span><b>${n30}</b><span>回 この30日</span></div>
+    <div class="weeks" style="margin:6px 0 4px"><i class="on" style="flex:${wk||0.001}"></i><i style="flex:${Math.max(0,all-wk)||0.001}"></i></div>
+    <div class="small">${late.length?'間があいている人：'+late.map(p=>esc(p.name)+(p.days===null?'（記録なし）':'（'+p.days+'日）')).join('・'):'みんなと目安の間隔の内で関われています'}</div></div>
+   <div class="acb"><div class="act1">🔧 技術の導入</div>
+    ${TV.length?TV.map(v=>{const u=under(v.id),nx=ranked(u.open)[0];return `<div class="acv" data-vis="${esc(v.id)}"><div class="vt">${esc(v.title)}</div><div class="small">${u.T.length?'やること '+u.done.length+'/'+u.T.length+' 済'+(nx?'・次：'+esc(nx.title):''):'まだ目標もやることもつながっていません'}</div></div>`;}).join('')
+     :'<div class="small">羅針盤に技術の項目がまだありません</div>'}</div></div>`;}
 function compassFull(){
   const ri=visOf('理念'),vs=visOf('ビジョン'),sl=visOf('言葉'),seen=new Set();
   const roots=[...visOf('未来'),...visOf('3年後').filter(v=>!visById(v.up)),...visOf('今期').filter(v=>!visById(v.up))];
@@ -927,6 +963,7 @@ function compassFull(){
   const openT=S.tasks.filter(t=>isOpen(t)&&!isSec(t)),looseT=openT.filter(t=>!taskChain(t).some(x=>x.v));
   const f30=new Date(today0());f30.setDate(f30.getDate()-29);const F30=S.fives.filter(f=>d0(f.date)>=f30),looseF=F30.filter(f=>!f.link);
   return `${affHTML()}
+  ${actHTML()}
   ${ri.length||vs.length||sl.length?`<div class="ck"><h3><span>🧭 理念・ビジョン・スローガン</span><span class="small">押すと直せます</span></h3>
    ${[...ri,...vs,...sl].map(v=>`<div class="vitem" data-vis="${esc(v.id)}"><div class="small">${esc(v.kind==='言葉'?'今期のスローガン':v.kind)}</div><div class="vt">${esc(v.title)}</div>${v.detail?`<div class="small">${esc(v.detail)}</div>`:''}</div>`).join('')}</div>`:''}
   <h2>つながりの地図</h2><div class="small" style="font-weight:700;color:#6b4a0c">突き抜けた未来 → 3年後 → 今期の柱 → 半年の目標 → やること</div>
@@ -1127,10 +1164,13 @@ function openSettings(){
   const c=cfg();
   openSheet(`<h3>設定<button class="btn ghost sm" data-close>×</button></h3>
   ${IN_GAS?'<div class="small" style="margin-bottom:10px">いまは Google の中で開いています。つなぎ先の入力はいりません。</div>':`<div class="f"><label>つなぎ先（Apps Script のウェブアプリの URL）</label><input id="s_api" value="${esc(c.api)}" placeholder="https://script.google.com/macros/s/…/exec"></div>`}
+  <div class="ver"><div><b>いまはバージョン${APP_VER}</b>（${fmtDue(APP_DATE)}）<div class="small">${esc(APP_NOTE)}</div></div><button class="btn gold sm" id="s_upd">アプリを最新にする</button></div>
+  <div class="small" style="margin:-4px 0 12px">新しいバージョンが出ると、画面の下に「更新する」が出ます。押せば入れ替わります。アプリを消して入れ直す必要はありません。</div>
   <div class="f"><label>合言葉</label><input id="s_key" value="${esc(c.key)}" type="password" autocomplete="off"></div>
   <div class="f"><label><input type="checkbox" id="s_sec" ${F.showSec?'checked':''} style="width:auto"> こけーじゅ（秘書）の分も表示する</label></div>
   <div class="small">データは Google スプレッドシート「やること帳データ」に入ります。分類は EO の 5% リフレクションと同じ3つです。Work＝何をしていたか（仕事・PTA・送り迎えも）、Family＝誰と共に・誰のために（家族・社員・仲間も）、Personal＝それをしていたのは、どんな自分か（考え・感情・反応の癖）。こけーじゅは見回りのたびに、このデータとやること帳（tasks.md）を合わせます。</div>
   <div class="acts"><div class="r"><button class="btn ghost" data-close>やめる</button><button class="btn gold" id="s_save">保存して読み直す</button></div></div>`);
+  document.getElementById('s_upd').onclick=updateApp;
   document.getElementById('s_save').onclick=()=>{const a=document.getElementById('s_api');if(a)localStorage.setItem('yr_api',a.value.trim());
     localStorage.setItem('yr_key',document.getElementById('s_key').value.trim());F.showSec=document.getElementById('s_sec').checked;localStorage.setItem('yr_sec',F.showSec?'1':'0');closeSheet();load();};
 }
@@ -1166,7 +1206,7 @@ function vAff(){const cv=affCur(),w=affWait(),old=affOf('版').filter(a=>a.statu
      ${P.map(p=>`<div class="afp" data-affp="${esc(p.id)}">${esc(p.text)}<span class="small">${fmtDue(p.date)}${affIsNew(p)?'<span class="afnew">まだ文に入っていない</span>':''}</span></div>`).join('')}
      <div class="afadd"><textarea id="afin_${a.n}" placeholder="${a.j}の未来を、もう叶った形で書き足す"></textarea><button class="btn sm" data-affadd="${a.n}">足す</button></div></div>`;}).join('')}
   ${old.length?`<h2>前の版</h2><div class="list">${old.map(v=>`<details class="afsec" style="--c:#b9a06a"><summary class="small">${fmtDue(v.date)}の版${v.note?'・'+esc(v.note):''}</summary><div class="aftext" style="font-size:14px;margin-top:6px">${esc(v.text)}</div><button class="btn ghost sm" data-affback="${esc(v.id)}" style="margin-top:6px">この版に戻す</button></details>`).join('')}</div>`:''}
-  <div class="small" style="margin:14px 4px 30px">書き足しはシート「アファメーション」に入ります。整えた文は、5%の画面のいちばん上にも出ます。</div>`;}
+  <div class="small" style="margin:14px 4px 30px">書き足しはシート「アファメーション」に入ります。整えた文は、羅針盤の画面のいちばん上にも出ます。</div>`;}
 function affAdd(area){const el=document.getElementById('afin_'+area),t=el.value.trim();if(!t)return;
   const a={id:newId('AF'),kind:'かけら',area,order:String(affPieces(area).length+1),text:t,date:ymd(new Date()),status:'',used:'',note:''};
   S.aff.push(a);render();save('saveAff',a);toast('「'+(AFA.find(x=>x.n===area)||{}).j+'」に書き足しました');}
@@ -1257,7 +1297,8 @@ document.getElementById('fab').onclick=()=>openTask(null,V==='people'?{cat:'Fami
 document.getElementById('btnSet').onclick=openSettings;
 document.getElementById('btnReload').onclick=load;
 document.getElementById('toastUndo').onclick=()=>{if(undoFn)undoFn();document.getElementById('toast').classList.remove('show');};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lastSync&&Date.now()-lastSync>60000)load();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();if(lastSync&&Date.now()-lastSync>60000)load();}});
+checkUpdate();
 
 /* 起動 */
 (function(){const c=localStorage.getItem('yr_cache');if(c&&!window.__DEMO__){try{S=norm(JSON.parse(c));}catch(e){}}render();load();
