@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --navy:#0f1440;--navy2:#2a1d6e;--gold:#f5b83d;--gold2:#ffd77a;
@@ -26,13 +26,14 @@
   --safeb:env(safe-area-inset-bottom,0px);--safet:env(safe-area-inset-top,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
   font-family:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
   font-size:15px;line-height:1.5}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 /* 上の帯 */
-header{position:sticky;top:0;z-index:20;color:#fff;
+header{flex:none;position:relative;z-index:20;color:#fff;
   background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);
   padding:calc(var(--safet) + 10px) 16px 12px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 .hrow{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto}
@@ -43,7 +44,8 @@ header{position:sticky;top:0;z-index:20;color:#fff;
 .sync{font-size:11px;opacity:.85;text-align:right;line-height:1.3}
 .ibtn{background:rgba(255,255,255,.12);border:0;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;color:#fff}
 .ibtn svg{width:20px;height:20px}
-main{max-width:1100px;margin:0 auto;padding:14px 14px calc(96px + var(--safeb))}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;width:100%;
+  padding:14px max(14px,calc((100% - 1072px)/2)) 96px}
 h2{font-size:15px;margin:22px 2px 8px;display:flex;align-items:center;gap:8px;font-weight:700}
 h2 .cnt{font-size:12px;color:var(--sub);font-weight:500}
 .hint{font-size:12px;color:var(--sub);margin:-4px 2px 8px}
@@ -171,14 +173,14 @@ h2 .cnt{font-size:12px;color:var(--sub);font-weight:500}
 .plog div{margin:2px 0}.plog b{color:var(--ink);font-weight:500}
 .pact{display:flex;gap:6px;margin-top:10px}
 /* 下のタブ */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+nav{flex:none;position:relative;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);
   display:flex;justify-content:center;padding:6px 4px calc(6px + var(--safeb))}
 nav .in{display:flex;max-width:560px;width:100%}
 nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:#7a849c;padding:4px 0}
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--navy);font-weight:700}
 nav button.on svg{color:#d48a10}
-.fab{position:fixed;right:18px;bottom:calc(78px + var(--safeb));z-index:31;width:58px;height:58px;border-radius:18px;border:0;
+.fab{position:fixed;right:18px;bottom:calc(80px + var(--safeb));z-index:31;width:58px;height:58px;border-radius:18px;border:0;
   background:linear-gradient(135deg,var(--gold),#e59a1a);color:var(--navy);box-shadow:0 8px 22px rgba(229,154,26,.45);display:grid;place-items:center}
 .fab svg{width:28px;height:28px}
 /* 編集の窓 */
@@ -245,14 +247,17 @@ nav button.on svg{color:#d48a10}
 .cmrow b{display:block;font-size:18px;color:var(--gold2);line-height:1.1}.cmrow span{font-size:10px;color:#cfd6ea}
 .cmk{margin-top:8px;font-size:12px}.cmk .vnum{color:#cfd6ea}.cmk .vbar{background:rgba(255,255,255,.15)}
 .cmtoday{margin-top:10px;border-top:1px dashed rgba(255,255,255,.25);padding-top:8px;font-size:13px;font-weight:700}
-.aff{background:linear-gradient(135deg,#3a2a06,#6b4a0c 55%,#2a1d6e);color:#fff;border-radius:18px;padding:12px 14px;margin-top:10px;box-shadow:var(--sh)}
+.aff,.afx{background:#141a4f;color:#fff;border-radius:18px;padding:14px 18px 16px;margin-top:10px;box-shadow:var(--sh)}
+.aff .small,.afx .small{color:#c3cae2}
 .aff.done{opacity:.92}
-.afh{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--gold2);font-size:14px}
-.afl{font-family:'Noto Serif JP','Noto Sans JP',serif;font-size:17px;font-weight:700;line-height:1.55;margin-top:8px;cursor:pointer}
-.afw{display:inline-block;font-family:'Noto Sans JP',sans-serif;font-size:11px;background:rgba(255,231,166,.2);color:#ffe7a6;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
-.afx{background:linear-gradient(135deg,#3a2a06,#6b4a0c 55%,#2a1d6e);color:#fff;border-radius:18px;padding:14px 16px;margin-top:10px;box-shadow:var(--sh)}
-.afx .afh{margin-bottom:6px}
-.aftext{font-family:'Noto Serif JP','Noto Sans JP',serif;font-size:16px;line-height:1.9;white-space:pre-wrap}
+.afh{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--gold2);font-size:13px;letter-spacing:.06em}
+.afh .small{letter-spacing:0}
+.afl{font-size:15px;font-weight:500;line-height:1.8;margin-top:10px;cursor:pointer;font-feature-settings:"palt";letter-spacing:.03em}
+.afw{display:inline-block;font-size:11px;background:rgba(255,215,122,.16);color:var(--gold2);border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+.afx .afh{margin-bottom:10px}
+.aftext{font-size:14.5px;font-weight:400;line-height:1.95;letter-spacing:.04em;font-feature-settings:"palt";white-space:pre-wrap;color:#fff}
+.afok{color:#7fe0b6!important;font-weight:700;margin-top:10px}
+.afx .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
 .aftext.cut{max-height:7.6em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent)}
 .afsec{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;margin-top:10px;border-left:5px solid var(--c)}
 .afsec h3{margin:0 0 2px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
@@ -875,12 +880,12 @@ function cntLine(u){const a=[];if(u.G.length)a.push('目標 '+u.G.length);if(u.T
 function affStreak(){const s=new Set(S.checks.filter(c=>c.aff).map(c=>dateOnly(c.date))),d=today0();if(!s.has(ymd(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(ymd(d))){n++;d.setDate(d.getDate()-1);}return n;}
 function affHTML(){const cv=affCur();if(cv)return affCard(cv,1);const L=visOf('未来'),c=todayCheck()||{},done=!!c.aff;
   if(!L.length)return `<div class="aff"><div class="afh">✦ 突き抜けた未来（アファメーション）</div>
-   <div class="small" style="color:#e9ddb8;margin:4px 0 10px">いつかたどり着きたい、突き抜けた未来の姿。「〜している」と、もう叶った形で書きます。毎朝ここで声に出し、3年後・今期の柱・目標・やることがこの未来につながっていきます。</div>
+   <div class="small" style="margin:4px 0 10px">いつかたどり着きたい、突き抜けた未来の姿。「〜している」と、もう叶った形で書きます。毎朝ここで声に出し、3年後・今期の柱・目標・やることがこの未来につながっていきます。</div>
    <button class="btn gold" data-visnew="未来">突き抜けた未来を書く</button></div>`;
-  return `<div class="aff${done?' done':''}"><div class="afh"><span>✦ 突き抜けた未来</span><span class="small" style="color:#e9ddb8">${affStreak()}日 唱えて</span></div>
-   ${L.map(v=>`<div class="afl" data-vis="${esc(v.id)}">${v.when?`<span class="afw">${esc(v.when)}</span>`:''}${esc(v.title)}${v.detail&&!done?`<div class="small" style="color:#e9ddb8;font-weight:400">${esc(v.detail)}</div>`:''}</div>`).join('')}
-   ${done?`<div class="small" style="color:#ffe7a6;margin-top:8px">✓ 今日は唱えました。今日の5%とやることが、この未来につながりますように。</div>`
-     :`<button class="btn gold" data-aff="1" style="margin-top:10px;width:100%">声に出して唱えた</button><div class="small" style="color:#e9ddb8;margin-top:4px">朝いちに、理想の姿と実現したい社会を自分にインストールする（凡事一流の1つめ）</div>`}</div>`;}
+  return `<div class="aff${done?' done':''}"><div class="afh"><span>✦ 突き抜けた未来</span><span class="small">${affStreak()}日 唱えて</span></div>
+   ${L.map(v=>`<div class="afl" data-vis="${esc(v.id)}">${v.when?`<span class="afw">${esc(v.when)}</span>`:''}${esc(v.title)}${v.detail&&!done?`<div class="small" style="font-weight:400">${esc(v.detail)}</div>`:''}</div>`).join('')}
+   ${done?`<div class="small afok">✓ 今日は唱えました。今日の5%とやることが、この未来につながりますように。</div>`
+     :`<button class="btn gold" data-aff="1" style="margin-top:10px;width:100%">声に出して唱えた</button><div class="small" style="margin-top:4px">朝いちに、理想の姿と実現したい社会を自分にインストールする（凡事一流の1つめ）</div>`}</div>`;}
 function affDone(){let c=todayCheck();if(!c){c=newCheck();S.checks.push(c);}c.aff='1';render();save('saveCheck',c);toast('今日の未来をインストールしました。'+affStreak()+'日つづいています');}
 /* 毎日見る小さな羅針盤（5% の画面） */
 function compassMini(){if(!S.vision.length)return'';
@@ -1098,7 +1103,7 @@ function dragMove(e){if(!DR.el)return;const pt=e.touches?e.touches[0]:e;
     const idxS=sibs.indexOf(s),idxE=sibs.indexOf(el);
     if(idxS<idxE&&pt.clientY<mid&&me.top<mid){const before=el.getBoundingClientRect().top;DR.box.insertBefore(el,s);DR.y0+=el.getBoundingClientRect().top-before;el.style.transform=`translateY(${pt.clientY-DR.y0}px) scale(1.02)`;break;}
     if(idxS>idxE&&pt.clientY>mid&&me.bottom>mid){const before=el.getBoundingClientRect().top;DR.box.insertBefore(el,s.nextSibling);DR.y0+=el.getBoundingClientRect().top-before;el.style.transform=`translateY(${pt.clientY-DR.y0}px) scale(1.02)`;break;}}
-  if(pt.clientY<70)scrollBy(0,-8);else if(pt.clientY>innerHeight-110)scrollBy(0,8);}
+  const M=document.getElementById('main');if(pt.clientY<110)M.scrollBy(0,-8);else if(pt.clientY>innerHeight-130)M.scrollBy(0,8);}
 function dragEnd(e){clearTimeout(DR.t);if(!DR.el)return;const el=DR.el,box=DR.box,on=DR.on;DR.el=null;DR.on=false;
   if(!on)return;el.classList.remove('lift');el.style.transform='';DR.justDragged=Date.now();
   const keys=[...box.querySelectorAll(':scope > .drag')].map(x=>x.dataset.key);applyOrder(box.dataset.sort,keys);}
@@ -1141,16 +1146,16 @@ const affPieces=n=>affOf('かけら').filter(a=>a.area===n).sort((a,b)=>(+a.orde
 const affIsNew=a=>{const cv=affCur();return !a.used||(cv&&a.used!==cv.id&&!String(a.used).split(',').includes(cv.id));};
 const AV={open:0};
 function affCard(cv,cut){const c=todayCheck()||{},done=!!c.aff;
-  return `<div class="afx"><div class="afh"><span>✦ アファメーション</span><span class="small" style="color:#e9ddb8">${affStreak()}日 唱えて</span></div>
+  return `<div class="afx"><div class="afh"><span>✦ アファメーション</span><span class="small">${affStreak()}日 唱えて</span></div>
    <div class="aftext${cut?' cut':''}"${cut?' data-goto="aff" style="cursor:pointer"':''}>${esc(cv.text)}</div>
-   ${cut?`<button class="btn ghost sm" data-goto="aff" style="margin-top:6px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)">全文を読む</button>`:''}
-   ${done?`<div class="small" style="color:#ffe7a6;margin-top:8px">✓ 今日は唱えました。</div>`
+   ${cut?`<button class="btn ghost sm" data-goto="aff" style="margin-top:6px">全文を読む</button>`:''}
+   ${done?`<div class="small afok">✓ 今日は唱えました。</div>`
      :`<button class="btn gold" data-aff="1" style="margin-top:10px;width:100%">声に出して唱えた</button>`}</div>`;}
 function vAff(){const cv=affCur(),w=affWait(),old=affOf('版').filter(a=>a.status!=='いま').sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const nNew=affOf('かけら').filter(affIsNew).length;
   return `${banner()}
   ${cv?affCard(cv,0)+`<div class="small" style="margin:6px 4px">${fmtDue(cv.date)}の版${cv.note?'・'+esc(cv.note):''}</div>`
-     :`<div class="afx"><div class="afh">✦ アファメーション</div><div class="small" style="color:#e9ddb8;margin-top:4px">下の「仕事・家族・個人」に書き足していくと、合体して1つの文になります。「〜している」と、もう叶った形で書きます。</div></div>`}
+     :`<div class="afx"><div class="afh">✦ アファメーション</div><div class="small" style="margin-top:4px">下の「仕事・家族・個人」に書き足していくと、合体して1つの文になります。「〜している」と、もう叶った形で書きます。</div></div>`}
   ${w?`<div class="afreq">⏳ こけーじゅに整えを頼んでいます（${fmtDue(w.date)}）。毎日12時の見回りか、会話で「アファメーションを整えて」と言うと、新しい版がここに入ります。</div>`:''}
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
    <button class="btn gold" data-affmerge="1">合体して整える${nNew?`（新しい書き足し ${nNew}件）`:''}</button>
@@ -1231,7 +1236,7 @@ document.addEventListener('click',e=>{
   if(d.open)return openTask(d.open);
   if(d.cat!==undefined){F.cat=d.cat;return render();}
   if(d.sec){F.showSec=!F.showSec;localStorage.setItem('yr_sec',F.showSec?'1':'0');return render();}
-  if(d.goto){V=d.goto;localStorage.setItem('yr_view',V);render();return scrollTo(0,0);}
+  if(d.goto){V=d.goto;localStorage.setItem('yr_view',V);render();return document.getElementById('main').scrollTo(0,0);}
   if(d.jump){const x=document.getElementById(d.jump);if(x)x.scrollIntoView({behavior:'smooth',block:'start'});return;}
   if(d.pm){PV.mode=d.pm;return render();}
   if(d.mon){const m=new Date(PV.month);m.setMonth(m.getMonth()+(+d.mon));PV.month=m;return render();}
@@ -1247,7 +1252,7 @@ document.addEventListener('click',e=>{
   if(el.id==='newGoal')return openGoal(null);
   if(el.id==='newPerson')return openPerson(null);
 });
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{V=b.dataset.v;localStorage.setItem('yr_view',V);render();scrollTo(0,0);});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{V=b.dataset.v;localStorage.setItem('yr_view',V);render();document.getElementById('main').scrollTo(0,0);});
 document.getElementById('fab').onclick=()=>openTask(null,V==='people'?{cat:'Family'}:F.cat?{cat:F.cat}:null);
 document.getElementById('btnSet').onclick=openSettings;
 document.getElementById('btnReload').onclick=load;
