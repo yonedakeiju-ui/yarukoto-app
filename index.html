@@ -221,6 +221,7 @@ nav button.on svg{color:#d48a10}
 .wfpb .n{font-size:22px;font-weight:900;line-height:1.1;color:color-mix(in srgb,var(--c) 80%,#000)}
 .wfpb .l{font-size:11px;color:var(--sub)}
 .wfpb.on{outline:2px solid var(--c)}
+.more{margin-top:18px}.more>summary{cursor:pointer;font-weight:700;font-size:14px;color:#6b4a0c;padding:10px 12px;background:#fff8ea;border-radius:12px;list-style:none}.more>summary::-webkit-details-marker{display:none}.more>summary::before{content:'▸ '}.more[open]>summary::before{content:'▾ '}
 .ck{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:12px 14px;margin-top:10px}
 .ck h3{margin:0 0 4px;font-size:14px;display:flex;align-items:center;justify-content:space-between}
 .ckrow{display:flex;align-items:center;gap:8px;margin-top:8px}
@@ -320,11 +321,11 @@ nav button.on svg{color:#d48a10}
 <nav><div class="in">
   <button data-v="five"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M9.5 12.5h5M12 10v5" stroke-width="1.6"/></svg>5%</button>
   <button data-v="aff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.4 5.6 6.1.5-4.6 4 1.4 6-5.3-3.2-5.3 3.2 1.4-6-4.6-4 6.1-.5z"/></svg>未来</button>
-  <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9 17 20 6"/></svg>やること</button>
-  <button data-v="matrix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity=".25"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>優先</button>
-  <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M7 14h6M7 17h9"/></svg>日程</button>
   <button data-v="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>羅針盤</button>
   <button data-v="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.6c2.4.2 4 1.8 4.6 4.6"/></svg>社員</button>
+  <button data-v="matrix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity=".25"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>優先</button>
+  <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M7 14h6M7 17h9"/></svg>日程</button>
+  <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9 17 20 6"/></svg>やること</button>
 </div></nav>
 
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
@@ -411,7 +412,7 @@ async function save(action,data){
   setSync();
 }
 /* ===== アプリのバージョン（直すたびに1つ上げる。version.json の ver も同じ数にする） ===== */
-const APP_VER=3,APP_DATE='2026-12-13',APP_NOTE='5%の「どこにつながる？」を、いまの羅針盤（まず行動で・アファメーションの3つ）に合わせた';
+const APP_VER=4,APP_DATE='2026-12-15',APP_NOTE='タブを 5%・未来・羅針盤・社員・優先・日程 の順に。羅針盤はアファメーションを外し、今日の一歩を上に';
 let NEWVER=null;
 function checkUpdate(){if(IN_GAS||window.__DEMO__||location.protocol!=='https:')return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(+v.ver>APP_VER){NEWVER=v;showUpd();}}).catch(()=>{});}
@@ -631,7 +632,7 @@ function ganttHTML(){
 function ring(p,c){const r=26,C=2*Math.PI*r;return `<div class="ring"><svg viewBox="0 0 62 62" width="62" height="62"><circle cx="31" cy="31" r="${r}" fill="none" stroke="#edf0f6" stroke-width="7"/><circle cx="31" cy="31" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 31 31)"/></svg><b>${Math.round(p*100)}%</b></div>`;}
 function vGoals(){
   const G=[...S.goals].filter(g=>!F.cat||g.cat===F.cat).sort((a,b)=>(+a.order||99)-(+b.order||99));
-  return `${compassFull()}<h2>半年の目標 <span class="cnt">羅針盤に向かう、いまの目標</span></h2>${chipsHTML()}<div class="hint">目標ごとに、つながっている「やること」と進み具合。指標のある目標は ＋ で数を進めます。<b>札を長押しすると、上下に動かして順番を入れ替えられます。</b></div>
+  return `${stepHTML()}${actHTML()}<h2>半年の目標 <span class="cnt">羅針盤に向かう、いまの目標</span></h2>${chipsHTML()}<div class="hint">指標のある目標は ＋ で数を進めます。札を長押しで並べ替え。</div>
   <div class="goals" data-sort="goals">${G.map((g,gi)=>{const c=catColor(g.cat),T=S.tasks.filter(t=>t.goal===g.id&&t.status!=='取りやめ'),dn=T.filter(t=>t.status==='完了').length;
     const tg=+g.target||0,cur=+g.current||0,p=tg?Math.min(1,cur/tg):(T.length?dn/T.length:0),open=ranked(T);
     return `<div class="goal drag" style="--c:${c}" data-key="${esc(g.id)}"><div class="gtop">${ring(p,c)}<div style="flex:1;min-width:0">
@@ -640,9 +641,9 @@ function vGoals(){
       ${tg?`<div class="ctr"><button data-gm="${esc(g.id)}">−</button><b>${cur} / ${tg}</b><span class="small">${esc(g.metric||'')}</span><button data-gp="${esc(g.id)}">＋</button></div>`:`<div class="gmet">やること ${dn}/${T.length} 件おわり${g.metric?'・'+esc(g.metric):''}</div>`}
     </div><span class="handle" title="長押しで並べ替え">⋮⋮</span></div>
     ${g.note?`<div class="small" style="margin-top:6px">${esc(g.note)}</div>`:''}
-    <div class="gl">${open.slice(0,4).map(t=>card(t)).join('')}${open.length>4?`<div class="small">ほか${open.length-4}件</div>`:''}</div>
+    <div class="gl">${open.slice(0,2).map(t=>card(t)).join('')}${open.length>2?`<div class="small">ほか${open.length-2}件</div>`:''}</div>
     <div class="gacts"><button class="btn ghost sm" data-addgoal="${esc(g.id)}">＋ この目標のやること</button><button class="btn ghost sm" data-goal="${esc(g.id)}">直す</button><button class="btn red sm" data-gdel="${esc(g.id)}">削除</button></div></div>`;}).join('')||'<div class="empty">目標はまだありません</div>'}</div>
-  <div style="margin-top:12px"><button class="btn ghost" id="newGoal">＋ 目標を足す</button></div>`;}
+  <div style="margin-top:12px"><button class="btn ghost" id="newGoal">＋ 目標を足す</button></div>${compassFull()}`;}
 
 /* ===== 社員 ===== */
 function peopleAll(){const m=new Map();S.people.forEach(p=>m.set(p.name,{...p}));
@@ -962,8 +963,7 @@ function compassFull(){
   const loose=S.goals.filter(g=>!visById(g.vision));
   const openT=S.tasks.filter(t=>isOpen(t)&&!isSec(t)),looseT=openT.filter(t=>!taskChain(t).some(x=>x.v));
   const f30=new Date(today0());f30.setDate(f30.getDate()-29);const F30=S.fives.filter(f=>d0(f.date)>=f30),looseF=F30.filter(f=>!f.link);
-  return `${affHTML()}
-  ${actHTML()}
+  return `<details class="more"><summary>くわしく：理念・つながりの地図・まだつながっていないもの</summary>
   ${ri.length||vs.length||sl.length?`<div class="ck"><h3><span>🧭 理念・ビジョン・スローガン</span><span class="small">押すと直せます</span></h3>
    ${[...ri,...vs,...sl].map(v=>`<div class="vitem" data-vis="${esc(v.id)}"><div class="small">${esc(v.kind==='言葉'?'今期のスローガン':v.kind)}</div><div class="vt">${esc(v.title)}</div>${v.detail?`<div class="small">${esc(v.detail)}</div>`:''}</div>`).join('')}</div>`:''}
   <h2>つながりの地図</h2><div class="small" style="font-weight:700;color:#6b4a0c">突き抜けた未来 → 3年後 → 今期の柱 → 半年の目標 → やること</div>
@@ -975,7 +975,14 @@ function compassFull(){
      `今期の柱で3年後につながっていない ${visOf('今期').filter(v=>!visById(v.up)).length}件`,`半年の目標で羅針盤につながっていない ${loose.length}件`,
      `開いているやることで目標につながっていない ${looseT.length}件（${openT.length}件中）`,`この30日の5%で、どこにもつながっていない ${looseF.length}件（${F30.length}件中）`].join('<br>')}</div>
    ${loose.length?`<div class="small" style="margin-top:8px;font-weight:700;color:var(--ink)">羅針盤につながっていない目標</div><div class="list">${loose.map(g=>`<div class="task" style="--c:${catColor(g.cat)};cursor:pointer" data-goal="${esc(g.id)}"><div class="tb"><div class="ttl">${esc(g.title)}</div><div class="meta"><span>押して「つながる羅針盤」を選ぶ</span></div></div></div>`).join('')}</div>`:''}
-   ${looseT.length?`<div class="small" style="margin-top:8px;font-weight:700;color:var(--ink)">目標につながっていないやること（重い順に5件）</div>${listHTML(ranked(looseT).slice(0,5),{noimp:1})}<div class="small">押して「目標」を選ぶと、羅針盤までつながります。日々の用事のように、つながらなくてよいものもあります。</div>`:''}</div>`;}
+   ${looseT.length?`<div class="small" style="margin-top:8px;font-weight:700;color:var(--ink)">目標につながっていないやること（重い順に5件）</div>${listHTML(ranked(looseT).slice(0,5),{noimp:1})}<div class="small">押して「目標」を選ぶと、羅針盤までつながります。日々の用事のように、つながらなくてよいものもあります。</div>`:''}</div></details>`;}
+/* 羅針盤のいちばん上：今日の一歩（目標ごとに次にやる1つ、重い順に3つ）。アファメーションは未来タブだけに（2026-12-15 けーじゅさん） */
+function stepHTML(){
+  const G=[...S.goals].sort((a,b)=>(+a.order||99)-(+b.order||99)),seen=new Set(),out=[];
+  G.forEach(g=>{const nx=ranked(S.tasks.filter(t=>t.goal===g.id&&isOpen(t)&&!isSec(t)&&!seen.has(t.id)))[0];if(nx){seen.add(nx.id);out.push(nx);}});
+  const top=ranked(out).slice(0,3);
+  return `<h2>今日の一歩 <span class="cnt">目標ごとの「次にやる1つ」から</span></h2>
+   ${top.length?listHTML(top,{noimp:1}):'<div class="empty">目標につながったやることがまだありません。目標の札の「＋ この目標のやること」から足せます</div>'}`;}
 function openVis(id,kind){const isNew=!id;const v=id?S.vision.find(x=>x.id===id):{id:'',kind,order:String(visOf(kind).length+1),title:'',detail:'',current:'',target:'',unit:'',up:'',when:''};if(!v)return;
   const k=v.kind,upk=UPK[k],num=k==='3年後'||k==='今期';
   const ups=k==='未来'?[]:upk?visOf(upk):[];
@@ -1211,7 +1218,7 @@ function vAff(){const cv=affCur(),w=affWait(),old=affOf('版').filter(a=>a.statu
      ${P.map(p=>`<div class="afp" data-affp="${esc(p.id)}">${esc(p.text)}<span class="small">${fmtDue(p.date)}${affIsNew(p)?'<span class="afnew">まだ文に入っていない</span>':''}</span></div>`).join('')}
      <div class="afadd"><textarea id="afin_${a.n}" placeholder="${a.j}の未来を、もう叶った形で書き足す"></textarea><button class="btn sm" data-affadd="${a.n}">足す</button></div></div>`;}).join('')}
   ${old.length?`<h2>前の版</h2><div class="list">${old.map(v=>`<details class="afsec" style="--c:#b9a06a"><summary class="small">${fmtDue(v.date)}の版${v.note?'・'+esc(v.note):''}</summary><div class="aftext" style="font-size:14px;margin-top:6px">${esc(v.text)}</div><button class="btn ghost sm" data-affback="${esc(v.id)}" style="margin-top:6px">この版に戻す</button></details>`).join('')}</div>`:''}
-  <div class="small" style="margin:14px 4px 30px">書き足しはシート「アファメーション」に入ります。整えた文は、羅針盤の画面のいちばん上にも出ます。</div>`;}
+  <div class="small" style="margin:14px 4px 30px">書き足しはシート「アファメーション」に入ります。整えた文は、毎朝この画面で唱えます。</div>`;}
 function affAdd(area){const el=document.getElementById('afin_'+area),t=el.value.trim();if(!t)return;
   const a={id:newId('AF'),kind:'かけら',area,order:String(affPieces(area).length+1),text:t,date:ymd(new Date()),status:'',used:'',note:''};
   S.aff.push(a);render();save('saveAff',a);toast('「'+(AFA.find(x=>x.n===area)||{}).j+'」に書き足しました');}
