@@ -6,4 +6,4 @@
 
 - `self/` は、claude.ai のセルフカウンセリングのアプリを、ホーム画面に円相のアイコンで置くための入口（2026-12-20）
 - 開くとすぐ claude.ai のアプリへ移る。置いてあるのはアイコンとリンクだけで、記録の中身は入っていない
-- https://yonedakeiju-ui.github.io/yarukoto-app/self/ をスマホのブラウザで開いて「ホーム画面に追加」する
+- https://yonedakeiju-ui.github.io/yarukoto-app/self/ をスマホのブラウザで開いて「ホーム画面に追加」する。はじめて開いたときだけ入口にとどまり、2回目からはすぐアプリへ移る（置き直すときは末尾に ?stay をつけて開く）
