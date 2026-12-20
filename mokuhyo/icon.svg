@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27497a"/><stop offset="1" stop-color="#162a47"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8513d"/><stop offset="1" stop-color="#c2311f"/></linearGradient></defs>
+<rect width="1024" height="1024" fill="url(#g)"/>
+<g transform="translate(212 212)">
+<rect x="10" y="14" width="284" height="284" rx="44" fill="#0e1d33" opacity=".35"/>
+<rect width="284" height="284" rx="44" fill="url(#r)"/>
+<rect x="316" y="0" width="284" height="284" rx="44" fill="#ffffff" fill-opacity=".9"/>
+<rect x="0" y="316" width="284" height="284" rx="44" fill="#ffffff" fill-opacity=".38"/>
+<rect x="316" y="316" width="284" height="284" rx="44" fill="none" stroke="#ffffff" stroke-opacity=".38" stroke-width="10" stroke-dasharray="26 20"/>
+<text x="142" y="150" text-anchor="middle" dominant-baseline="central" font-family="Yu Mincho, YuMincho, serif" font-weight="700" font-size="230" fill="#ffffff">1</text>
+<path d="M378 146 l52 52 l112 -112" fill="none" stroke="#1f3a5f" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
