@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>セルフカウンセリング</title>
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="セルフカウンセリング">
+<meta name="theme-color" content="#b8344a">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#1c1c1e;font:16px/1.8 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;text-align:center}
+img{width:120px;height:120px}
+a{display:inline-block;margin-top:18px;padding:12px 28px;border-radius:999px;background:#1c1c1e;color:#fff;text-decoration:none;font-family:"Hiragino Sans","Yu Gothic",sans-serif}
+p{color:#77767c;font-size:13px;font-family:"Hiragino Sans","Yu Gothic",sans-serif}
+</style>
+</head>
+<body>
+<main>
+<img src="icons/icon.svg" alt="">
+<h1 style="font-weight:500;font-size:22px;margin:10px 0 0">セルフカウンセリング</h1>
+<a id="go" href="https://claude.ai/artifact/6Ywcu1NVgSVnKy54XviYkz">ひらく</a>
+<p>ホーム画面の円相から、セルフカウンセリングのアプリを開くための入口です。</p>
+</main>
+<script>
+// ホーム画面のアイコンから開いたら、そのままアプリへ
+setTimeout(function(){location.replace(document.getElementById('go').href)},300);
+</script>
+</body>
+</html>
