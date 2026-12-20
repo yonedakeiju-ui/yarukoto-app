@@ -2,38 +2,428 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>セルフカウンセリング</title>
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="セルフカウンセリング">
-<meta name="theme-color" content="#b8344a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#1c1c1e;font:16px/1.8 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;text-align:center}
-img{width:120px;height:120px}
-a{display:inline-block;margin-top:18px;padding:12px 28px;border-radius:999px;background:#1c1c1e;color:#fff;text-decoration:none;font-family:"Hiragino Sans","Yu Gothic",sans-serif}
-p{color:#77767c;font-size:13px;font-family:"Hiragino Sans","Yu Gothic",sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--sub:light-dark(#f6f5f3,#1a1a1d);--ink:light-dark(#1c1c1e,#efeeec);--mute:light-dark(#77767c,#9a999f);--line:light-dark(#e8e6e2,#2b2b30);--acc:light-dark(#b8344a,#e2677b);--accs:light-dark(#f8eaec,#2a1a1e)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-weight:500;line-height:1.35;margin:0}
+.min{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
+button{font:inherit;cursor:pointer;min-height:46px;border-radius:999px;border:0;padding:0 22px;font-weight:500;color:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;width:100%;min-height:110px;resize:vertical;line-height:1.8;transition:border-color .2s}
+textarea:focus{border-color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .enso{position:absolute;right:-70px;top:-40px;width:min(440px,90vw);opacity:.9;pointer-events:none}
+.hw{max-width:820px;margin:auto;padding:22px 20px 30px;position:relative}
+.brand{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);letter-spacing:.06em}
+.brand svg{width:30px;height:30px}
+.brand .sp{margin-left:auto}
+.icb{min-height:34px;padding:0 12px;background:transparent;border:1px solid var(--line);color:var(--mute);font-size:12px}
+.streak{display:flex;align-items:baseline;gap:10px;margin-top:34px}
+.streak .n{font-family:"Shippori Mincho",serif;font-weight:500;font-size:clamp(80px,20vw,128px);line-height:1;letter-spacing:-.02em}
+.streak .u{font-size:18px}
+.sub{color:var(--mute);margin:2px 0 0;font-size:15px}
+.cal{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:7px;margin-top:24px;max-width:430px}
+.cal i{aspect-ratio:1;border-radius:50%;background:var(--line)}
+.cal i.on{background:var(--acc)}
+.cal i.today{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.calcap{font-size:12px;color:var(--mute);margin-top:8px}
+.today-word{margin:30px 0 0;max-width:560px;padding-left:16px;border-left:2px solid var(--acc)}
+.today-word small{display:block;font-size:12px;color:var(--acc);letter-spacing:.1em;margin-bottom:4px}
+.today-word p{margin:0;font-size:clamp(17px,4.2vw,20px);line-height:1.9}
+.today-word span{display:block;font-size:12px;color:var(--mute);margin-top:6px}
+.cta{margin-top:26px;background:var(--ink);color:var(--bg);font-size:16px;padding:0 30px;min-height:54px}
+nav{max-width:820px;margin:auto;display:flex;gap:4px;padding:14px 20px 0}
+nav button{background:transparent;color:var(--mute);min-height:42px;padding:0 16px}
+nav button[aria-pressed=true]{background:var(--sub);color:var(--ink)}
+main{max-width:820px;margin:auto;padding:18px 20px 60px}
+.banner{background:var(--accs);color:var(--acc);border-radius:14px;padding:12px 16px;margin-bottom:18px;font-size:14px}
+.bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 22px}
+.bar span{height:3px;border-radius:3px;background:var(--line)}
+.bar span.on{background:var(--acc)}
+.no{display:flex;align-items:baseline;gap:14px}
+.no .k{font-family:"Shippori Mincho",serif;font-size:44px;color:var(--acc);line-height:1}
+.no h2{font-size:clamp(18px,4.4vw,22px)}
+.voice{margin:20px 0 8px;padding:18px 20px;background:var(--sub);border-radius:18px}
+.voice figcaption{font-size:12px;color:var(--acc);letter-spacing:.1em;margin-bottom:2px}
+.voice blockquote{margin:10px 0 0;font-family:"Shippori Mincho",serif;font-size:16px;line-height:1.95}
+.voice blockquote cite{display:block;font-style:normal;font-family:"Zen Kaku Gothic New",sans-serif;font-size:11px;color:var(--mute);margin-top:2px}
+.qs label{display:block;font-weight:700;font-size:17px;margin:24px 0 10px;line-height:1.6}
+.chk{margin-top:20px;padding:16px 18px;border:1px solid var(--line);border-radius:18px}
+.chk b{display:block;font-size:12px;color:var(--acc);letter-spacing:.1em;font-weight:500}
+.chk p{margin:8px 0 0}
+.chk .cv{color:var(--mute);font-size:14px;margin-top:12px}
+.rate{margin-top:20px;display:grid;gap:20px}
+.rl{margin-bottom:8px}.rl span{font-size:12px;color:var(--acc);margin-right:8px;letter-spacing:.06em}
+.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.six button{padding:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-family:"Shippori Mincho",serif;font-size:18px;border-radius:12px}
+.six button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;align-items:center}
+.pri{background:var(--ink);color:var(--bg)}
+.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.st{font-size:12px;color:var(--mute);margin-left:auto}
+.done{text-align:center;padding:20px 0 4px}
+.done .n{font-family:"Shippori Mincho",serif;font-size:clamp(64px,16vw,96px);line-height:1;color:var(--acc)}
+.done p{color:var(--mute);margin:8px 0 0}
+.gift{margin:26px auto 0;max-width:560px;text-align:center}
+.gift small{font-size:12px;color:var(--acc);letter-spacing:.1em}
+.gift p{font-family:"Shippori Mincho",serif;font-size:19px;line-height:1.9;margin:6px 0 0}
+.gift span{font-size:12px;color:var(--mute)}
+.sum{margin:28px 0 0;border-top:1px solid var(--line)}
+.sum dt{color:var(--mute);font-size:13px;margin-top:18px}
+.sum dd{margin:4px 0 0;white-space:pre-wrap}
+.rs{display:flex;flex-wrap:wrap;gap:6px 16px}.rs b{font-family:"Shippori Mincho",serif;color:var(--acc);font-size:18px;margin-left:4px}
+.words{display:grid;gap:14px}
+.words h3{font-size:13px;color:var(--acc);letter-spacing:.1em;margin:22px 0 0;font-weight:500}
+.words h3:first-child{margin-top:4px}
+.words blockquote{margin:0;padding:18px 20px;background:var(--sub);border-radius:18px;font-family:"Shippori Mincho",serif;font-size:17px;line-height:1.95}
+.words cite{display:block;font-style:normal;font-family:"Zen Kaku Gothic New",sans-serif;font-size:11px;color:var(--mute);margin-top:4px}
+.hist article{padding:18px 0;border-bottom:1px solid var(--line)}
+.hist time{font-family:"Shippori Mincho",serif;font-size:19px}
+.hist .lead{color:var(--mute);margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hist details summary{cursor:pointer;color:var(--acc);font-size:14px;min-height:36px;padding-top:6px}
+.empty{color:var(--mute);padding:40px 0;text-align:center}
+.theme{margin:0 0 30px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.tl{font-size:12px;color:var(--acc);letter-spacing:.1em;margin-bottom:10px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.cats button{background:transparent;border:1px solid var(--line);color:var(--ink);min-height:42px;padding:0 20px}
+.cats button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.theme input{font:inherit;font-size:17px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 2px;width:100%;border-radius:0}
+.theme input:focus{outline:none;border-bottom-color:var(--acc)}
+.tag{display:inline-block;font-size:12px;color:var(--acc);background:var(--accs);border-radius:999px;padding:0 10px;margin-right:8px;line-height:22px;vertical-align:1px}
+.ht{margin-top:4px}
+.hf{margin:4px 0 6px}
+.todo{margin-top:22px;padding:18px;border-radius:18px;background:var(--sub)}
+.todo>b{display:block;font-size:12px;color:var(--acc);letter-spacing:.1em;font-weight:500}
+.tdh{margin:4px 0 12px;font-size:14px;color:var(--mute)}
+.todo input,.set input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:100%;min-height:46px}
+.tdr{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0 12px}
+.tdr label{font-size:13px;color:var(--mute);display:grid;gap:4px;flex:1 1 160px}
+.imp3{display:flex;gap:6px}
+.imp3 button{background:var(--bg);border:1px solid var(--line);color:var(--ink);min-height:46px;padding:0 16px}
+.imp3 button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.sent{margin:14px 0 0;padding:0;list-style:none}
+.sent li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.sent li::before{content:"✓ ";color:var(--acc)}
+.sent span{color:var(--mute);font-size:12px;margin-left:8px}
+.five{display:block;margin:22px auto 0;background:transparent;border:1px solid var(--line);color:var(--ink)}
+.five[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--accs)}
+.star{font-size:12px;color:var(--acc);margin-left:10px}
+.note{font-size:12px;color:var(--mute);margin-top:22px}
+.src{font-size:12px;color:var(--mute);margin-top:26px;line-height:1.7}
+.affBox{margin:0 0 28px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.affBox .tl{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.afr{margin-left:auto;font-size:12px;color:var(--acc)}
+.an{font-size:13px;color:var(--mute);margin:0 0 12px}
+.afx{white-space:pre-wrap;font-size:16px;line-height:2;margin:0;max-height:52vh;overflow:auto;padding:16px 18px;background:var(--sub);border-radius:18px}
+.afx.open{max-height:none}
+.afb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.afb button{min-height:42px;padding:0 16px;font-size:14px}
+.afb .rd[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.set{max-width:820px;margin:0 auto;padding:18px 20px;border-bottom:1px solid var(--line);display:grid;gap:12px}
+.set label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.appver{max-width:820px;margin:0 auto;padding:0 20px 40px;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.appver button{min-height:40px;padding:0 16px;background:transparent;border:1px solid var(--line);font-size:14px}
+#updbar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;max-width:560px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#updbar small{display:block;opacity:.8}
+#updbar button{background:var(--acc);color:#fff;min-height:40px;padding:0 16px;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:calc(100% - 24px)}
 </style>
 </head>
 <body>
+
+<section class="hero">
+<svg class="enso" viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.05"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:.22"/></linearGradient></defs><path d="M282 70C238 40 168 38 116 74 58 114 44 196 78 258c36 66 120 96 192 70 60-22 96-80 92-140" fill="none" stroke="url(#eg)" stroke-width="30" stroke-linecap="round"/><circle cx="318" cy="104" r="11" style="fill:var(--acc)" opacity=".35"/></svg>
+<div class="hw">
+<div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M44 15A21 21 0 1 0 52 34" fill="none" style="stroke:var(--acc)" stroke-width="5" stroke-linecap="round"/><circle cx="49" cy="20" r="3.6" style="fill:var(--acc)"/></svg>セルフカウンセリング<span class="sp"></span><button class="icb" id="verTag" type="button" title="アプリを最新にする"></button><button class="icb" id="setBtn" type="button" aria-label="つなぎ先の設定">⚙</button></div>
+<div class="streak"><span class="n" id="stN">0</span><span class="u">日連続</span></div>
+<p class="sub" id="stSub">今日から始めよう</p>
+<div class="cal" id="cal"></div>
+<div class="calcap">直近4週間</div>
+<div class="today-word"><small>今日の言葉</small><p class="min" id="twT"></p><span id="twS"></span></div>
+<button class="cta" id="cta">今日のセルフカウンセリングを始める</button>
+</div>
+</section>
+<div class="set" id="set" hidden>
+ <div class="tl">スプレッドシートへのつなぎ先（5%アプリと同じもの）</div>
+ <label>つなぎ先（Apps Script のウェブアプリの URL）<input id="s_api" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+ <label>合言葉<input id="s_key" type="password" autocomplete="off"></label>
+ <div><button class="pri" id="s_save" type="button">保存してつなぐ</button></div>
+</div>
+<nav><button id="tabNew" aria-pressed="true">今日</button><button id="tabWords" aria-pressed="false">言葉</button><button id="tabHist" aria-pressed="false">記録</button></nav>
+
 <main>
-<img src="icons/icon.svg" alt="">
-<h1 style="font-weight:500;font-size:22px;margin:10px 0 0">セルフカウンセリング</h1>
-<a id="go" href="https://claude.ai/artifact/6Ywcu1NVgSVnKy54XviYkz">ひらく</a>
-<p id="msg">ホーム画面の円相から、セルフカウンセリングのアプリを開くための入口です。</p>
+<div class="banner" id="banner" hidden></div>
+<section id="vNew">
+ <div class="affBox" id="affBox">
+  <div class="tl">✦ アファメーション<span class="afr" id="affRd"></span></div>
+  <p class="an">はじめに声に出して読みましょう。5%アプリ・目標達成アプリと同じ文です。</p>
+  <div id="affView"></div>
+ </div>
+ <div class="bar" id="bar"></div><div id="card"></div>
+ <p class="note" id="saveNote">入力した内容は自動で保存され、スプレッドシートにも送られます。</p>
+</section>
+<section id="vWords" hidden><div class="words" id="words"></div><p class="src">2026年12月16日〜18日の研修で青木仁志さんが語った言葉を、録音の文字起こしから抜き出しています。聞き取りの誤りは意味が通るように整えています。</p></section>
+<section id="vHist" hidden><div class="hist" id="hist"><p class="empty">読み込み中…</p></div></section>
 </main>
+<footer class="appver" id="appver"></footer>
+
 <script>
-// ホーム画面の円相は Safari（ふだんのブラウザ）で開く。ログインがそのまま使えるように、アプリ形式（standalone）にはしない。
-// 入口を開くと、アドレスを「?home=1」に書きかえておく。その状態で「ホーム画面に追加」すると、
-// 円相から開いたとき（?home=1 つき）だけ、すぐセルフカウンセリングへ移る
-(function(){var go=document.getElementById('go').href;
- if(/[?&]home=1/.test(location.search)){location.replace(go);return}
- try{history.replaceState(null,'',location.pathname+'?home=1')}catch(e){}
- document.getElementById('msg').innerHTML='共有ボタン（□に↑）→「ホーム画面に追加」を押してください。<br>ホーム画面の円相を押すと、Safari でセルフカウンセリングが開きます。';
-})();
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---- バージョン（直すたびに APP_VER を1つ上げ、version.json の ver も同じ数にする） ---- */
+const APP_VER=11,APP_DATE='2026-12-20',APP_NOTE='5%アプリと同じ作りに移しました（ホーム画面の円相から開けます。記録はスプレッドシートへ）';
+
+/* 青木社長の言葉（Mori記録 2026/12/16〜18） */
+const W={
+ a1:['意志は弱い、願望は強いんです。願望と意志がぶつかると願望が勝つんです。だからセルフカウンセリングがある。これを前にすることによって本当に求めるものが明確になると、優先順位が自動的に定まっちゃうんですよ。','12月17日'],
+ a2:['本当に求めている人間は、願望があるので耐えるんですよ。','12月17日'],
+ a3:['願望のど真ん中にあること以外は後回しにしたらいいんですね。本当に願望のど真ん中にあるものだけは即決するというふうにした方がきっとうまくいくと思う。','12月17日'],
+ a4:['求めているものが非現実的であれば、現実的に、コントロールできるものを求めなきゃいけない。今難しくても、時間をかけたら達成できることもいっぱいあるので、時間軸を伸ばせばいいだけなんです。','12月18日'],
+ a5:['本当に大事なものを大事にする。','12月16日'],
+ b1:['時間の使い方とお金の使い方が、その的に一直線に向かってるかっていうことなんですよ。','12月17日'],
+ b2:['お金と時間の使い方を、浪費と消費と投資に分けて、この金は投資なのか、この金は浪費なのか、この金は消費なのかってはっきりと分けて納得して使えばいいです。','12月17日'],
+ b3:['ビジネスはサクセスなんです。プライベートはハピネスなんですよ。','12月17日'],
+ b4:['今の願望か先の願望か、どっちを優先するかですね。','12月18日'],
+ c1:['主観を絶対視せずに客観的に行動を評価する。自分に対してもそうだし人に対してもそうなんです。すごいシンプルでしょ。これセルフカウンセリングめっちゃ有効ですよね。','12月17日'],
+ c2:['自分の願望と現在の行動が一つになっている状態、これが成功の状態です。シンプルです。','12月18日'],
+ c3:['コントロールできることとコントロールできないことの区分。私は完全にこれを区分します。','12月17日'],
+ c4:['コントロールできることをできないと思い込んでいない。できないことをできると思い込んでいない。','12月18日'],
+ c5:['事実は一つ、解釈は無数。','12月16日'],
+ c6:['過去と他人は変えられない。自分と未来は変えられる。','12月17日'],
+ c7:['相手を変えようとしている間は不幸なんです。自分の考え方を変えたり、自分の行為を変えたり、自分の時間の使い方を変えるのは自分の選択。これ技術なんですよ。','12月17日'],
+ c8:['他人を変えることはできないんです。その人は変われますよ、本人が変わろうと。','12月18日'],
+ d1:['完璧・完全はないので、改善、最善、改善、最善である。これを徹底的に毎日繰り返すことによって、私たちの人生は良いものになる。','12月17日'],
+ d2:['成功の秘訣とは決断と実行です。やると決める。そして成功するまで続ける。','12月18日'],
+ d3:['当たり前のことを特別に熱心に、しかも徹底的にやり続ける。','12月18日'],
+ d4:['小さな行動が自分の自己概念を作る。','12月18日'],
+ d5:['毎日の小さな成功を一つ積み重ねる。','12月18日'],
+ d6:['未来は行動によって実に変えられる。','12月18日'],
+ d7:['思考の中に未来がある。','12月18日'],
+ e1:['自分自身の思考と行為が一致している状態。これが幸せです。','12月17日'],
+ e2:['これに6段階評価でいつも6をつけられる人生を生きる。','12月17日'],
+ f1:['愛は行動によって完結する。','12月18日'],
+ f2:['愛とは、そのありのままを受け入れること。','12月18日'],
+ f3:['愛が動くとき、不可能が可能になる。','12月17日'],
+ f4:['愛情があれば諦めないじゃないですか。','12月17日'],
+ f5:['人間は不完全であることを認める。僕は不完全であることを愛します。','12月17日'],
+ f6:['私の人生は私に責任がある。私は私で良い。','12月17日'],
+ f7:['私は自分が大好き、私は最高、今すぐ実行。','12月18日'],
+ g1:['このセルフカウンセリングを毎日経営者は自分にするのと、社員にもこれを毎日自分でセルフカウンセリングしてもらえるように導いてください。','12月16日']
+};
+const GROUPS=[['願望',['a1','a2','a3','a4','a5']],['時間とお金の使い方',['b1','b2','b3','b4']],['自己評価とコントロール',['c1','c2','c3','c4','c5','c6','c7','c8']],['改善と実践',['d1','d2','d3','d4','d5','d6','d7']],['幸せ',['e1','e2']],['愛と自己受容',['f1','f2','f3','f4','f5','f6','f7']],['毎日のセルフカウンセリング',['g1']]];
+const DAILY=Object.keys(W);
+
+/* 4つの質問（原文どおり） */
+const STEPS=[
+ {t:'願望の明確化',q:[['want','わたしは何を求めているのか?'],['important','わたしにとっていちばん大切なものは何か?'],['trueWant','わたしがほんとうに求めているものは?']],v:['a1','a3','a4']},
+ {t:'時間(お金)の使い方の現状をチェックする',q:[['doing','そのために「今」何をしているのか?']],v:['b1','b2','b4']},
+ {t:'主観を絶対視せず、客観的に行動を自己評価する',q:[['effective','その行動はわたしの求めているものを手に入れるのに効果的か?']],v:['c1','c2'],
+  c:['今自分がしていることは目標達成に役立っているか','今自分がしていることは目的を果たせることにつながっているか','今自分がしていることは願望実現に役立っているか','今自分がしていることは成功に役立っているか','もし自分と同じ人ばかりだとしたら、この会社は一体どうなるんだろう','自分の行動はその人との関係を良いものにするのに効果的か'],cv:'「役立ってないなと思ったら、やめればいい。」'},
+ {t:'改善計画とその実践',q:[['better','もっとよい方法を考え出し、実行してみよう']],v:['d1','d2']},
+ {t:'5つのポイント',rate:[['survival','生存','心身共に健康か'],['love','愛と所属','愛に満たされていますか'],['power','力','人の役に立ち、価値ある人生を生きていますか'],['freedom','自由','心の平安と経済的自由を得ていますか'],['fun','楽しみ','人生を楽しんでいますか']],v:['e1','e2']}
+];
+const KEYS=STEPS.flatMap(s=>(s.q||[]).map(x=>x[0]));
+const RKEYS=STEPS.flatMap(s=>(s.rate||[]).map(x=>x[0]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const TODAY=dkey(new Date());
+const CATS=['仕事','家族','個人'];
+const blank=()=>Object.fromEntries([['cat',''],['theme',''],['five',false],['affRead',false],['sent',[]],...KEYS.map(k=>[k,'']),...RKEYS.map(k=>[k,0])]);
+const copyDay=r=>{const a=blank();a.cat=r.cat||'';a.theme=r.theme||'';a.five=!!r.five;a.affRead=!!r.affRead;a.sent=Array.isArray(r.sent)?r.sent:[];KEYS.forEach(k=>a[k]=r[k]||'');RKEYS.forEach(k=>a[k]=+r[k]||0);a.updated=+r.updated||0;return a};
+const themeLine=r=>(r.cat||r.theme)?`${r.cat?`<span class="tag">${esc(r.cat)}</span>`:''}${esc(r.theme||'')}`:'';
+let S={step:0,a:blank(),date:TODAY};
+const dayNo=Math.floor(new Date(TODAY+'T00:00:00').getTime()/864e5);
+const todayW=W[DAILY[dayNo%DAILY.length]];
+const giftW=W[DAILY[(dayNo*7+3)%DAILY.length]];
+const quote=k=>`<blockquote>${esc(W[k][0])}<cite>${W[k][1]}の講義より</cite></blockquote>`;
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+
+/* ---- 手元の保存（この端末） ---- */
+const LS='sc-days',LSD='sc-dirty',LSA='sc-aff';
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')??d}catch{return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let days=jget(LS,{}),dirty=new Set(jget(LSD,[])),AFF=jget(LSA,{});
+
+/* ---- スプレッドシートへのつなぎ（5%アプリと同じ Apps Script） ---- */
+(function(){const p=new URLSearchParams(location.search);let ch=false;
+ if(p.get('api')){localStorage.setItem('yr_api',p.get('api'));ch=true}
+ if(p.get('key')){localStorage.setItem('yr_key',p.get('key'));ch=true}
+ if(ch)history.replaceState(null,'',location.pathname)})();
+const cfg=()=>({api:localStorage.getItem('yr_api')||'',key:localStorage.getItem('yr_key')||''});
+let online='wait';
+async function gasGet(){const c=cfg();const r=await fetch(c.api+'?action=scAll&key='+encodeURIComponent(c.key),{cache:'no-store'});return r.json()}
+async function gasPost(body){const c=cfg();const r=await fetch(c.api,{method:'POST',body:JSON.stringify(Object.assign({key:c.key},body))});return r.json()}
+const toRow=(date,a)=>{const o={id:date,date,cat:a.cat||'',theme:a.theme||'',five:a.five?'1':'',affRead:a.affRead?'1':'',sent:JSON.stringify(a.sent||[]),updated:String(a.updated||Date.now())};KEYS.forEach(k=>o[k]=a[k]||'');RKEYS.forEach(k=>o[k]=a[k]?String(a[k]):'');return o};
+const fromRow=r=>{const a=blank();a.cat=r.cat||'';a.theme=r.theme||'';a.five=r.five==='1';a.affRead=r.affRead==='1';try{a.sent=JSON.parse(r.sent||'[]')}catch{a.sent=[]}KEYS.forEach(k=>a[k]=r[k]||'');RKEYS.forEach(k=>a[k]=+r[k]||0);a.updated=+r.updated||0;return a};
+function banner(){const b=$('banner'),c=cfg();
+ if(!c.api||!c.key){b.hidden=false;b.textContent='まだスプレッドシートにつながっていません。右上の ⚙ から「つなぎ先」と「合言葉」を入れてください（5%アプリの ⚙ にあるものと同じです）。入れるまでは、この端末にだけ保存します。';return}
+ if(online==='ok'&&!scOK){b.hidden=false;b.textContent='アファメーションはつながっています。セルフカウンセリングの記録は、つなぎ先にまだ受け口がないため、この端末に保存しています（受け口を足すと、たまった分もまとめて送ります）。';return}
+ if(online==='err'){b.hidden=false;b.textContent='いまスプレッドシートにつながりません。書いた内容はこの端末に保存し、つながったときに送ります。';return}
+ b.hidden=true}
+
+let scOK=true;
+const nowStr=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())};
+const affCurRow=list=>(list||[]).filter(x=>x.kind==='版'&&x.status==='いま').sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+async function syncAll(){const c=cfg();if(!c.api||!c.key){online='off';banner();return}
+ try{const r=await fetch(c.api+'?action=all&key='+encodeURIComponent(c.key),{cache:'no-store'}).then(x=>x.json());if(!r.ok)throw new Error(r.error||'読めませんでした');
+  online='ok';
+  const cur=affCurRow(r.data.aff);if(cur){AFF={id:cur.id,text:cur.text||'',date:String(cur.date||'').slice(0,10),note:cur.note||'',at:cur.at||''};jset(LSA,AFF)}
+  const ck=(r.data.checks||[]).find(x=>String(x.date||'').slice(0,10)===TODAY);if(ck&&ck.aff&&!S.a.affRead){S.a.affRead=true;days[TODAY]=Object.assign(days[TODAY]||blank(),{affRead:true})}
+  try{const g=await gasGet();if(!g.ok)throw new Error(g.error);scOK=true;
+   (g.data.days||[]).forEach(row=>{if(!row.date)return;const a=fromRow(row),l=days[row.date];if(!l||!dirty.has(row.date)&&(a.updated||0)>=(l.updated||0))days[row.date]=a});
+   if(days[TODAY]&&!dirty.has(TODAY))S.a=copyDay(days[TODAY]);
+   jset(LS,days);
+   for(const d of [...dirty])await pushDay(d);
+  }catch(e){scOK=false;jset(LS,days)}
+ }catch(e){online='err'}
+ banner();drawHero();if(!document.activeElement||!/TEXTAREA|INPUT/.test(document.activeElement.tagName))render();else drawAff();if(!$('vHist').hidden)drawHist()}
+async function pushDay(date){const c=cfg();if(!c.api||!c.key||!days[date]||!scOK)return false;
+ try{const r=await gasPost({action:'saveSC',data:toRow(date,days[date])});if(!r.ok)throw new Error(r.error);dirty.delete(date);jset(LSD,[...dirty]);online='ok';banner();return true}
+ catch(e){online='err';banner();return false}}
+
+/* ---- 継続 ---- */
+const filled=r=>r&&(String(r.theme||'').trim()||KEYS.some(k=>String(r[k]||'').trim())||RKEYS.some(k=>r[k]>0));
+const rateSum=r=>RKEYS.some(k=>r[k]>0)?`<dt>5つのポイント</dt><dd class="rs">${STEPS[4].rate.map(([k,n])=>`<span>${esc(n)}<b>${r[k]||'-'}</b></span>`).join('')}</dd>`:'';
+function streak(){let n=0,d=new Date();if(!filled(days[dkey(d)]))d.setDate(d.getDate()-1);while(filled(days[dkey(d)])){n++;d.setDate(d.getDate()-1)}return n}
+function drawHero(){const n=streak(),t=filled(days[TODAY]);
+ $('stN').textContent=n;
+ $('stSub').textContent=t?'今日も、自分と向き合えました。':n?'今日も続けて、記録を伸ばしましょう。':'今日から、はじめましょう。';
+ $('cta').textContent=t?'今日の記録をひらく':'今日のセルフカウンセリングを始める';
+ let h='',d=new Date();d.setDate(d.getDate()-27);
+ for(let i=0;i<28;i++){const k=dkey(d);h+=`<i class="${filled(days[k])?'on':''} ${k===TODAY?'today':''}" title="${k}"></i>`;d.setDate(d.getDate()+1)}
+ $('cal').innerHTML=h}
+
+/* ---- アファメーション（シート「アファメーション」の kind=版・status=いま の行。5%アプリと同じ） ---- */
+let affEdit=false,affOpen=false;
+function drawAff(){const v=$('affView');$('affRd').textContent=S.a.affRead?'✓ 今日読みました':'';
+ if(affEdit){if($('ae_text'))return;
+  v.innerHTML=`<textarea id="ae_text" style="min-height:55vh">${esc(AFF.text||'')}</textarea><div class="afb"><button type="button" class="sec" id="ae_x">やめる</button><button type="button" class="pri" id="ae_ok">保存する</button></div><p class="an" style="margin-top:8px">直した文は新しい版になり、5%アプリにも届きます（いまの文は「前の版」に残ります）。</p>`;
+  $('ae_x').onclick=()=>{affEdit=false;drawAff()};
+  $('ae_ok').onclick=async()=>{const t=$('ae_text').value.trim();if(!t)return;const old=AFF.text;AFF={id:AFF.id,text:t,date:TODAY,note:'セルフカウンセリングで直した',at:''};jset(LSA,AFF);affEdit=false;drawAff();
+   const c=cfg();if(!c.api||!c.key){toast('この端末にだけ保存しました（つなぎ先が未設定）');return}
+   const prev=AFF.id,nid='AV-'+TODAY.replace(/-/g,'')+'-'+String(Date.now()).slice(-4);
+   try{if(prev){const r0=await gasPost({action:'saveAff',data:{id:prev,status:'前の版'}});if(!r0.ok)throw new Error(r0.error)}
+    const r=await gasPost({action:'saveAff',data:{id:nid,kind:'版',area:'',order:'',text:t,date:nowStr(),status:'いま',used:'',note:'セルフカウンセリングで直した'}});if(!r.ok)throw new Error(r.error);
+    AFF.id=nid;jset(LSA,AFF);toast('新しい版にしました。5%アプリにも届きます')}
+   catch(e){AFF.text=old;jset(LSA,AFF);drawAff();toast('保存できませんでした：'+(e.message||'つながりません'))}};
+  return}
+ v.innerHTML=AFF.text?`<div class="afx min ${affOpen?'open':''}">${esc(AFF.text)}</div><div class="afb"><button type="button" class="sec rd" id="af_rd" aria-pressed="${S.a.affRead}">${S.a.affRead?'✓ 声に出して読みました':'声に出して読んだ'}</button><button type="button" class="sec" id="af_op">${affOpen?'たたむ':'全部ひろげる'}</button><button type="button" class="sec" id="af_ed">直す</button></div>${AFF.date?`<p class="an" style="margin-top:8px">${esc(AFF.date)} の版</p>`:''}`
+  :`<p class="an">${cfg().api?'読み込み中…（5%アプリと同じアファメーションがここに出ます）':'つなぎ先を入れると、5%アプリと同じアファメーションがここに出ます。'}</p><div class="afb"><button type="button" class="sec" id="af_ed">書く</button></div>`;
+ const rd=$('af_rd');if(rd)rd.onclick=()=>{S.a.affRead=!S.a.affRead;save(true);drawAff();
+  const c=cfg();if(c.api&&c.key)gasPost({action:'saveCheck',data:{id:'R-'+TODAY.replace(/-/g,''),date:TODAY,aff:S.a.affRead?'1':''}}).catch(()=>{})};
+ const op=$('af_op');if(op)op.onclick=()=>{affOpen=!affOpen;drawAff()};
+ $('af_ed').onclick=()=>{affEdit=true;drawAff();setTimeout(()=>{const t=$('ae_text');if(t)t.focus()},30)}}
+
+/* ---- 画面 ---- */
+function render(){
+ $('affBox').hidden=S.step!==0;drawAff();
+ $('bar').innerHTML=STEPS.map((_,i)=>`<span class="${i<=S.step?'on':''}"></span>`).join('');
+ const c=$('card');
+ if(S.step>=STEPS.length){
+  c.innerHTML=`<div class="done"><div class="n">${streak()}</div><h2>日連続</h2><p>今日のセルフカウンセリング、おつかれさまでした。</p></div>
+  <div class="gift"><small>今日のあなたへ</small><p>${esc(giftW[0])}</p><span>${giftW[1]}の講義より</span></div>
+  <dl class="sum">${themeLine(S.a)?`<dt>今日のテーマ</dt><dd>${themeLine(S.a)}</dd>`:''}${rateSum(S.a)}${STEPS.filter(s=>s.q).map(s=>s.q.filter(x=>S.a[x[0]]).map(x=>`<dt>${esc(x[1])}</dt><dd>${esc(S.a[x[0]])}</dd>`).join('')).join('')}</dl>
+  <button class="five" id="five" aria-pressed="${S.a.five}">${S.a.five?'★ 5%候補に入れました':'☆ 5%候補にする'}</button>
+  <div class="row"><button class="sec" id="back">戻って書き足す</button><span class="st" id="st"></span></div>`;
+ }else{
+  const s=S.step,st=STEPS[s];
+  let body='';
+  if(st.q)body=`<div class="qs">${st.q.map(([k,l])=>`<label for="f_${k}">${esc(l)}</label><textarea id="f_${k}">${esc(S.a[k])}</textarea>`).join('')}</div>`;
+  if(st.c)body+=`<div class="chk"><b>自己評価の質問</b>${st.c.map(x=>`<p>${esc(x)}?</p>`).join('')}<p class="cv">${esc(st.cv)}</p></div>`;
+  if(s===3)body+=`<div class="todo"><b>やること帳へ送る</b><p class="tdh">ここで決めた行動を、目標達成アプリの受信箱へ送ります。</p><input id="tdT" placeholder="例：月曜の朝、○○さんに意見を聞く" aria-label="やること"><div class="tdr"><label>期限<input type="date" id="tdD"></label><div class="imp3" role="group" aria-label="重要度">${[[3,'高'],[2,'中'],[1,'低']].map(([v,n])=>`<button data-imp="${v}" aria-pressed="${v===3}">${n}</button>`).join('')}</div></div><button class="pri" id="tdGo">送る</button>${S.a.sent.length?`<ul class="sent">${S.a.sent.map(x=>`<li>${esc(x.title)}${x.due?`<span>${esc(x.due.slice(5).replace('-','/'))}まで</span>`:''}${x.ok===false?'<span>（まだ送れていません）</span>':''}</li>`).join('')}</ul>`:''}</div>`;
+  if(st.rate)body=`<div class="rate">${st.rate.map(([k,n,l])=>`<div><div class="rl"><span>${esc(n)}</span>${esc(l)}</div><div class="six" role="group" aria-label="${esc(n)}">${[1,2,3,4,5,6].map(v=>`<button data-k="${k}" data-v="${v}" aria-pressed="${S.a[k]===v}">${v}</button>`).join('')}</div></div>`).join('')}</div>`;
+  const th=s===0?`<div class="theme"><div class="tl">今日のテーマ</div><div class="cats" role="group" aria-label="分野">${CATS.map(x=>`<button data-c="${x}" aria-pressed="${S.a.cat===x}">${x}</button>`).join('')}</div><input id="f_theme" placeholder="何について向き合いますか？" value="${esc(S.a.theme)}" aria-label="テーマ"></div>`:'';
+  c.innerHTML=`${th}<div class="no"><span class="k">${s+1}</span><h2>${esc(st.t)}</h2></div>
+  <figure class="voice"><figcaption>青木社長の言葉</figcaption>${st.v.map(k=>quote(k)).join('')}</figure>${body}
+  <div class="row">${s?'<button class="sec" id="back">戻る</button>':''}<button class="pri" id="next">${s===STEPS.length-1?'完了':'次へ'}</button><span class="st" id="st"></span></div>`;
+  c.querySelectorAll('textarea,#f_theme').forEach(e=>e.addEventListener('input',()=>{S.a[e.id.slice(2)]=e.value;save()}));
+  c.querySelectorAll('.cats button').forEach(b=>b.onclick=()=>{S.a.cat=S.a.cat===b.dataset.c?'':b.dataset.c;c.querySelectorAll('.cats button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===S.a.cat));save()});
+  c.querySelectorAll('.six button').forEach(b=>b.onclick=()=>{S.a[b.dataset.k]=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));save()});
+  if(s===3){let iv=3;c.querySelectorAll('.imp3 button').forEach(b=>b.onclick=()=>{iv=+b.dataset.imp;c.querySelectorAll('.imp3 button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+   $('tdGo').onclick=()=>{const t=$('tdT').value.trim();if(!t){$('tdT').focus();return}
+    const item={id:`SC-${TODAY.replace(/-/g,'')}-${String(S.a.sent.length+1).padStart(2,'0')}`,title:t,due:$('tdD').value,imp:iv};
+    S.a.sent=[...S.a.sent,item];save(true);sendTodo(item);render()}}
+  $('next').onclick=()=>{save(true);go(1)};
+ }
+ if($('back'))$('back').onclick=()=>go(-1);
+ if($('five'))$('five').onclick=()=>{S.a.five=!S.a.five;save(true);render()};
+}
+function go(d){S.step=Math.max(0,Math.min(STEPS.length,S.step+d));render();$('vNew').scrollIntoView({behavior:'smooth'})}
+
+/* ---- 自動保存（この端末にすぐ、スプレッドシートへは少し待って） ---- */
+let timer=null;
+const setSt=t=>{const e=$('st');if(e)e.textContent=t};
+function save(now){S.a.updated=Date.now();days[S.date]=copyDay(S.a);jset(LS,days);dirty.add(S.date);jset(LSD,[...dirty]);drawHero();setSt('保存中…');
+ clearTimeout(timer);timer=setTimeout(async()=>{const ok=await pushDay(S.date);setSt(ok?'保存しました':cfg().api?'この端末に保存しました（あとで送ります）':'この端末に保存しました')},now?50:900)}
+
+/* ---- やること帳へ送る（スプレッドシートの「やること」→ 目標達成アプリの受信箱） ---- */
+async function sendTodo(item){const c=cfg();
+ const data={id:item.id,title:item.title,cat:'',who:'本人',due:item.due||'',status:'未着手',imp:String(item.imp||2),impBy:'me',note:`セルフカウンセリング（${TODAY}）より${S.a.theme?'／テーマ：'+S.a.theme:''}`,created:TODAY,from:'セルフカウンセリング'};
+ const mark=ok=>{const x=S.a.sent.find(y=>y.id===item.id);if(x){x.ok=ok;save(true);render()}};
+ if(!c.api||!c.key){toast('つなぎ先が未設定のため、まだ送れていません');mark(false);return}
+ try{const r=await gasPost({action:'saveTask',data});if(!r.ok)throw new Error(r.error);mark(true);toast('目標達成アプリの受信箱へ送りました')}
+ catch(e){mark(false);toast('送れませんでした：'+(e.message||'つながりません'))}}
+
+/* ---- 言葉・記録 ---- */
+$('words').innerHTML=GROUPS.map(([g,ks])=>`<h3>${esc(g)}</h3>${ks.map(k=>quote(k)).join('')}`).join('');
+let hf='';
+function drawHist(){
+ const all=Object.keys(days).filter(k=>filled(days[k])).sort().reverse(),h=$('hist');
+ if(!all.length){h.innerHTML='<p class="empty">まだ記録はありません。</p>';return}
+ const ks=all.filter(k=>!hf||(hf==='5%'?days[k].five:days[k].cat===hf));
+ h.innerHTML=`<div class="cats hf">${['',...CATS,'5%'].map(x=>`<button data-f="${x}" aria-pressed="${hf===x}">${x==='5%'?'★ 5%候補':x||'すべて'}</button>`).join('')}</div>`+(ks.length?'':'<p class="empty">この分野の記録はまだありません。</p>')+ks.map(k=>{const r=days[k],[y,m,d]=k.split('-');const w='日月火水木金土'[new Date(+y,m-1,+d).getDay()];
+  return `<article><time>${+m}月${+d}日（${w}）</time>${r.five?'<span class="star">★ 5%候補</span>':''}${r.affRead?'<span class="star">✦ アファメーション</span>':''}${themeLine(r)?`<div class="ht">${themeLine(r)}</div>`:''}<p class="lead">${esc(r.trueWant||r.want||r.better||'')}</p>
+  <details><summary>くわしく見る</summary><dl class="sum">${rateSum(r)}${STEPS.filter(s=>s.q).map(s=>s.q.filter(x=>r[x[0]]).map(x=>`<dt>${esc(x[1])}</dt><dd>${esc(r[x[0]])}</dd>`).join('')).join('')}${Array.isArray(r.sent)&&r.sent.length?`<dt>やること帳へ送った行動</dt><dd>${r.sent.map(x=>esc(x.title)).join('\n')}</dd>`:''}</dl></details></article>`}).join('');
+ h.querySelectorAll('.hf button').forEach(b=>b.onclick=()=>{hf=b.dataset.f;drawHist()});
+}
+function tab(v){[['vNew','tabNew'],['vWords','tabWords'],['vHist','tabHist']].forEach(([s,b])=>{$(s).hidden=s!==v;$(b).setAttribute('aria-pressed',s===v)});if(v==='vHist')drawHist()}
+$('tabNew').onclick=()=>tab('vNew');$('tabWords').onclick=()=>tab('vWords');$('tabHist').onclick=()=>tab('vHist');
+$('cta').onclick=()=>{tab('vNew');$('vNew').scrollIntoView({behavior:'smooth'})};
+$('twT').textContent=todayW[0];$('twS').textContent=`青木仁志　${todayW[1]}の講義より`;
+
+/* ---- 設定 ---- */
+$('setBtn').onclick=()=>{const s=$('set');s.hidden=!s.hidden;if(!s.hidden){const c=cfg();$('s_api').value=c.api;$('s_key').value=c.key}};
+$('s_save').onclick=()=>{localStorage.setItem('yr_api',$('s_api').value.trim());localStorage.setItem('yr_key',$('s_key').value.trim());$('set').hidden=true;toast('つないでいます…');syncAll()};
+
+/* ---- バージョンと更新 ---- */
+let NEWVER=null;
+function drawVer(){$('verTag').textContent='v'+APP_VER;$('verTag').onclick=updateApp;
+ $('appver').innerHTML=`<span>いまは <b>v${APP_VER}</b>（${+APP_DATE.slice(5,7)}/${+APP_DATE.slice(8)}）　${esc(APP_NOTE)}</span><button type="button" id="verGo">アプリを最新にする</button>`;$('verGo').onclick=updateApp}
+function checkUpdate(){if(location.protocol!=='https:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v&&+v.ver>APP_VER){NEWVER=v;showUpd()}}).catch(()=>{})}
+function showUpd(){let b=$('updbar');if(!b){b=document.createElement('div');b.id='updbar';document.body.appendChild(b)}
+ b.innerHTML=`<div><b>新しい v${+NEWVER.ver} があります</b><small>${esc(NEWVER.note||'')}</small></div><button type="button" id="updGo">更新する</button>`;$('updGo').onclick=updateApp}
+async function updateApp(){toast('最新のバージョンに入れ替えています…');
+ try{if(window.caches){const k=await caches.keys();await Promise.all(k.filter(x=>x.startsWith('sc-')).map(x=>caches.delete(x)))}
+  if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.filter(r=>r.scope.includes('/self/')).map(r=>r.unregister()))}}catch(e){}
+ location.replace(location.pathname+'?v='+(NEWVER?NEWVER.ver:APP_VER)+'&t='+Date.now())}
+
+/* ---- 起動 ---- */
+if(days[TODAY])S.a=copyDay(days[TODAY]);
+drawVer();banner();drawHero();render();syncAll();
+setTimeout(checkUpdate,1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkUpdate();syncAll()}});
+addEventListener('online',()=>syncAll());
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 </script>
 </body>
 </html>
