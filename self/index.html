@@ -9,8 +9,6 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="セルフカウンセリング">
 <meta name="theme-color" content="#b8344a">
 <style>
@@ -28,11 +26,13 @@ p{color:#77767c;font-size:13px;font-family:"Hiragino Sans","Yu Gothic",sans-seri
 <p id="msg">ホーム画面の円相から、セルフカウンセリングのアプリを開くための入口です。</p>
 </main>
 <script>
-// ブラウザで開いたときは、ここにとどまる（ホーム画面に追加できるように）。
-// ホーム画面の円相から開いたとき（アプリとして開いたとき）だけ、すぐセルフカウンセリングへ移る
-(function(){var home=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
- if(home){location.replace(document.getElementById('go').href);return}
- document.getElementById('msg').innerHTML='共有ボタン（□に↑）→「ホーム画面に追加」を押してください。<br>ホーム画面の円相を押すと、セルフカウンセリングが開きます。';
+// ホーム画面の円相は Safari（ふだんのブラウザ）で開く。ログインがそのまま使えるように、アプリ形式（standalone）にはしない。
+// 入口を開くと、アドレスを「?home=1」に書きかえておく。その状態で「ホーム画面に追加」すると、
+// 円相から開いたとき（?home=1 つき）だけ、すぐセルフカウンセリングへ移る
+(function(){var go=document.getElementById('go').href;
+ if(/[?&]home=1/.test(location.search)){location.replace(go);return}
+ try{history.replaceState(null,'',location.pathname+'?home=1')}catch(e){}
+ document.getElementById('msg').innerHTML='共有ボタン（□に↑）→「ホーム画面に追加」を押してください。<br>ホーム画面の円相を押すと、Safari でセルフカウンセリングが開きます。';
 })();
 </script>
 </body>
