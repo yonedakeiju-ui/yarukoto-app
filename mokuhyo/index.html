@@ -92,7 +92,7 @@ header{background:var(--ai);color:#fff;padding-top:16px}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;letter-spacing:.04em}
 .creed{font-size:14px;opacity:.85}
 .st{margin-left:auto;font-size:13px;opacity:.8}
-nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:6px;opacity:.8}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
 nav .cnt{background:var(--shu);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;line-height:20px}
@@ -213,6 +213,10 @@ textarea{min-height:80px;resize:vertical}
 .hero.big .tt{color:#fff;font-weight:700;font-family:inherit}
 .hero.big .r .tt{font-size:clamp(30px,6vw,44px);line-height:1.15;letter-spacing:.06em}
 .hero.big .v .tt{font-size:clamp(19px,3.4vw,24px)}
+.rn{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:12px 0 4px}
+.rn>div{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px}
+.rn dt{font-size:20px;font-weight:700;color:#ffe1a8;margin-bottom:2px}
+.rn dd{margin:0;font-size:15px;line-height:1.6}
 .hero.big .affd{border-top-color:rgba(255,255,255,.25)}
 .hero.big .affd summary{color:#ffe1a8}
 .hero.big .sm{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
@@ -417,6 +421,8 @@ const plansOf=id=>kids(id).filter(k=>k.lv===5&&OPEN(k));
 function planRow(n){const s=ps(n.id),ks=kids(n.id).filter(k=>k.lv>=5&&OPEN(k));
  return `<div class="pl ${s}"><div><button class="tt" data-e="${esc(n.id)}">${esc(n.title)}</button>${badges(n)}${ks.length?`<span class="par">やること ${ks.length}件</span>`:''}</div>
  <div class="tri" role="group" aria-label="今日">${Object.entries(PS).map(([k,t])=>`<button data-ps="${esc(n.id)}" data-pv="${k}" aria-pressed="${s===k}">${t}</button>`).join('')}</div></div>`}
+function rinen(t){const l=String(t||'').split(/\n/).map(x=>x.trim()).filter(Boolean);if(!l.length)return '';
+ return `<dl class="rn">${l.map(x=>{const m=x.match(/^(.{1,6}?)[：:](.+)$/);return m?`<div><dt class="min">${esc(m[1])}</dt><dd>${esc(m[2])}</dd></div>`:`<div><dd>${esc(x)}</dd></div>`}).join('')}</dl>`}
 function vHome(){
  const day=D[TODAY]||{},vis=lv=>all().filter(n=>n.lv===lv&&OPEN(n)&&!n.inbox);
  const r=vis(1),v=vis(2),w=vis(3),g=vis(4).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9'))),p=vis(5);
@@ -426,7 +432,7 @@ function vHome(){
  for(let i=0;i<14;i++){const k=ymd(d),x=D[k]||{},dn=Object.values(x.ps||{}).some(y=>y==='done');dots+=`<i class="${x.score||dn?'e':x.plan||x.now?'p':''} ${k===TODAY?'t':''}" title="${k}"></i>`;d.setDate(d.getDate()+1)}
  const area=w.reduce((o,n)=>{(o[n.area||'分野なし']=o[n.area||'分野なし']||[]).push(n);return o},{});
  return `<div class="hero big">
-  <small>人生理念</small>${r.map(n=>`<div class="r min"><button class="tt" data-e="${esc(n.id)}">${esc(n.title)}</button></div>`).join('')||'<button class="sm" data-new="1">＋ 人生理念を書く</button>'}
+  <small>人生理念</small>${r.map(n=>`<div class="r min"><button class="tt" data-e="${esc(n.id)}">${esc(n.title)}</button></div>${rinen(n.note)}`).join('')||'<button class="sm" data-new="1">＋ 人生理念を書く</button>'}
   <small style="margin-top:12px">ビジョン</small>${v.map(n=>`<div class="v min"><button class="tt" data-e="${esc(n.id)}">${esc(n.title)}</button></div>`).join('')||'<button class="sm" data-new="2">＋ ビジョンを書く</button>'}
   ${affHTML()}</div>
 
