@@ -228,7 +228,18 @@ section.tier3,section.tier4,section.today{margin:26px 0}
 .wish{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .wish>div{display:grid;gap:6px;align-content:start}
 .wi{text-align:left;border:1px solid var(--line);border-left:4px solid #4a3a6a;border-radius:0 10px 10px 0;background:var(--soft);padding:10px 12px;font-size:17px;line-height:1.5}
-.goal{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.goal{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:var(--bg)}
+.wcard{border:2px solid #4a3a6a;border-radius:16px;padding:14px;margin-bottom:16px;background:#f6f3fa}
+.wcard.loose{border:2px dashed var(--line);background:var(--soft)}
+.wh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.wh .sm{margin-left:auto}
+.wt{font-size:20px;font-weight:700}
+.lvl{display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:2px}
+.lvl.l3{background:#4a3a6a}.lvl.l4{background:#2b4a78}.lvl.l5{background:#1f3a5f}.lvl.l6{background:#6b7280}
+select.link{margin-top:8px;width:auto;max-width:100%}
+.acts{grid-column:1/-1;display:grid;gap:4px;padding-left:14px}
+.ac{display:flex;align-items:center;gap:6px;font-size:15px}.ac em{font-style:normal;font-size:12px;color:var(--mute)}.ac .sm{margin-left:auto}
+.acts>.sm{justify-self:start}
+.pl .pl{grid-column:1/-1}
 .gh{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
 .gt{font-size:18px}
 .state{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;background:var(--ais);border-radius:10px;padding:8px 12px;margin:10px 0}
@@ -322,6 +333,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <div class="two fr">
     <div><label class="f" for="f_due">期日</label><input type="date" id="f_due"></div>
     <div><label class="f" for="f_q">象限</label><select id="f_q"><option value="0">自動（重要度と期日から）</option><option value="1">第1 緊急・重要</option><option value="2">第2 重要・緊急でない</option><option value="3">第3 緊急・重要でない</option><option value="4">第4 どちらでもない</option></select></div>
+  </div>
+  <div class="two fr" id="g_plan">
+    <div><label class="f" for="f_freq">いつ・どのくらい</label><input type="text" id="f_freq" placeholder="例：月に1回" autocomplete="off"></div>
+    <div><label class="f" for="f_with">だれを巻き込むか</label><input type="text" id="f_with" placeholder="例：工場のみんな" autocomplete="off"></div>
   </div>
   <div class="two fr" id="g_do">
     <div><label class="f" for="f_imp">重要度</label><select id="f_imp"><option value="3">高</option><option value="2">中</option><option value="1">低</option></select></div>
@@ -418,15 +433,26 @@ function nodeLi(n,depth){
    人生理念 → ビジョン → 願望 → 目標（達成の状態）→ 計画（行動目標）→ 今日（できたか・いま何をしているか） ---- */
 const ps=id=>((D[TODAY]||{}).ps||{})[id]||'todo';
 const plansOf=id=>kids(id).filter(k=>k.lv===5&&OPEN(k));
-function planRow(n){const s=ps(n.id),ks=kids(n.id).filter(k=>k.lv>=5&&OPEN(k));
- return `<div class="pl ${s}"><div><button class="tt" data-e="${esc(n.id)}">${esc(n.title)}</button>${badges(n)}${ks.length?`<span class="par">やること ${ks.length}件</span>`:''}</div>
- <div class="tri" role="group" aria-label="今日">${Object.entries(PS).map(([k,t])=>`<button data-ps="${esc(n.id)}" data-pv="${k}" aria-pressed="${s===k}">${t}</button>`).join('')}</div></div>`}
+function planRow(n){const s=ps(n.id),ks=kids(n.id).filter(k=>k.lv===6&&OPEN(k)&&!k.inbox).sort(rankCmp),sub=kids(n.id).filter(k=>k.lv===5&&OPEN(k));
+ const meta=[n.freq?'いつ・どのくらい：'+n.freq:'',n.with?'だれと：'+n.with:'<span class="warn">だれを巻き込むか まだ</span>'].filter(Boolean).join('　');
+ return `<div class="pl ${s}"><div><span class="lvl l5">計画</span><button class="tt" data-e="${esc(n.id)}">${esc(n.title)}</button>${badges(n)}<span class="par">${meta}</span></div>
+ <div class="tri" role="group" aria-label="今日">${Object.entries(PS).map(([k,t])=>`<button data-ps="${esc(n.id)}" data-pv="${k}" aria-pressed="${s===k}">${t}</button>`).join('')}</div>
+ <div class="acts">${ks.map(k=>`<div class="ac"><span class="lvl l6">行動</span><button class="tt" data-e="${esc(k.id)}">${esc(k.title)}</button>${dueTxt(k)?`<em>${esc(dueTxt(k).s)}</em>`:''}<button class="sm ok" data-d="${esc(k.id)}">済</button></div>`).join('')}<button class="sm" data-add6="${esc(n.id)}">＋ 行動</button></div>
+ ${sub.map(planRow).join('')}</div>`}
 function rinen(t){const l=String(t||'').split(/\n/).map(x=>x.trim()).filter(Boolean);if(!l.length)return '';
  return `<dl class="rn">${l.map(x=>{const m=x.match(/^(.{1,6}?)[：:](.+)$/);return m?`<div><dt class="min">${esc(m[1])}</dt><dd>${esc(m[2])}</dd></div>`:`<div><dd>${esc(x)}</dd></div>`}).join('')}</dl>`}
+function wishCard(n){const gs=kids(n.id).filter(k=>k.lv===4&&OPEN(k)&&!k.inbox);
+ return `<div class="wcard"><div class="wh"><span class="lvl l3">願望</span><button class="tt wt min" data-e="${esc(n.id)}">${esc(n.title)}</button><button class="sm" data-add="${esc(n.id)}">＋ 目標</button></div>
+ ${gs.length?gs.map(goalCard).join(''):'<p class="empty">この願望の目標がまだありません。「そのために、どんな状態をつくるか」を足しましょう。</p>'}</div>`}
+function goalCard(n){const pl=plansOf(n.id),ws=all().filter(k=>k.lv===3&&OPEN(k)&&!k.inbox),linked=N[n.parent]&&N[n.parent].lv===3;
+ return `<div class="goal"><div class="gh"><div><span class="lvl l4">目標</span><button class="tt gt" data-e="${esc(n.id)}">${esc(n.title)}</button></div><button class="sm" data-add="${esc(n.id)}">＋ 計画</button></div>
+  ${!linked&&ws.length?`<select class="link" data-link="${esc(n.id)}" aria-label="つなぐ願望"><option value="">どの願望の目標？</option>${ws.map(w=>`<option value="${esc(w.id)}">${esc(w.title)}</option>`).join('')}</select>`:''}
+  <div class="state"><span>達成の状態</span><b>${esc(n.metric||'')||'<span class="warn">まだ書いていない</span>'}</b>${dueTxt(n)?`<em>${esc(dueTxt(n).s)}まで</em>`:''}</div>
+  ${pl.length?pl.map(planRow).join(''):'<p class="empty">計画がまだありません。</p>'}</div>`}
 function vHome(){
  const day=D[TODAY]||{},vis=lv=>all().filter(n=>n.lv===lv&&OPEN(n)&&!n.inbox);
  const r=vis(1),v=vis(2),w=vis(3),g=vis(4).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9'))),p=vis(5);
- const loose=p.filter(n=>!N[n.parent]||N[n.parent].lv!==4);
+ const loose=p.filter(n=>!N[n.parent]||N[n.parent].lv!==4),lg=g.filter(n=>!N[n.parent]||N[n.parent].lv!==3||!OPEN(N[n.parent]));
  const st=Object.values(day.ps||{}),nd=st.filter(x=>x==='done').length,ng=st.filter(x=>x==='doing').length;
  let dots='',d=new Date();d.setDate(d.getDate()-13);
  for(let i=0;i<14;i++){const k=ymd(d),x=D[k]||{},dn=Object.values(x.ps||{}).some(y=>y==='done');dots+=`<i class="${x.score||dn?'e':x.plan||x.now?'p':''} ${k===TODAY?'t':''}" title="${k}"></i>`;d.setDate(d.getDate()+1)}
@@ -436,16 +462,10 @@ function vHome(){
   <small style="margin-top:12px">ビジョン</small>${v.map(n=>`<div class="v min"><button class="tt" data-e="${esc(n.id)}">${esc(n.title)}</button></div>`).join('')||'<button class="sm" data-new="2">＋ ビジョンを書く</button>'}
   ${affHTML()}</div>
 
- <section class="tier3"><div class="th"><h2 class="min">願望</h2><span class="cap">本当に求めているもの。抽象的な言葉でよい</span><button class="sm" data-new="3">＋ 足す</button></div>
-  ${w.length?`<div class="wish">${Object.entries(area).map(([a,l])=>`<div><span class="cap">${esc(a)}</span>${l.map(n=>`<button class="wi min" data-e="${esc(n.id)}">${esc(n.title)}</button>`).join('')}</div>`).join('')}</div>`:'<p class="empty">まだありません。「何でもかなうとしたら、本当はどうしたいか」を、分野ごとに書きましょう。</p>'}
- </section>
-
- <section class="tier4"><div class="th"><h2 class="min">目標と計画</h2><span class="cap">目標＝どんな状態を達成したいか（成果）。計画＝そのための具体的な行動</span><button class="sm" data-new="4">＋ 目標を足す</button></div>
-  ${g.map(n=>{const pl=plansOf(n.id),ws=N[n.parent]&&N[n.parent].lv===3?N[n.parent]:null;return `<div class="goal">
-   <div class="gh"><div><button class="tt gt" data-e="${esc(n.id)}">${esc(n.title)}</button>${ws?`<span class="par">願望：${esc(ws.title)}</span>`:''}</div><button class="sm" data-add="${esc(n.id)}">＋ 計画</button></div>
-   <div class="state"><span>達成の状態</span><b>${esc(n.metric||'')||'<span class="warn">まだ書いていない</span>'}</b>${dueTxt(n)?`<em>${esc(dueTxt(n).s)}まで</em>`:''}</div>
-   ${pl.length?pl.map(planRow).join(''):'<p class="empty">計画がまだありません。</p>'}</div>`}).join('')||'<p class="empty">目標がまだありません。</p>'}
-  ${loose.length?`<div class="goal"><div class="gh"><b>目標につながっていない計画</b></div>${loose.map(planRow).join('')}</div>`:''}
+ <section class="tier3"><div class="th"><h2 class="min">願望 → 目標 → 計画 → 行動</h2><span class="cap">願望＝本当に求めているもの　目標＝どんな状態を達成するか　計画＝何を・どのくらい・だれと　行動＝今日やること</span><button class="sm" data-new="3">＋ 願望を足す</button></div>
+  ${w.map(wishCard).join('')||'<p class="empty">願望がまだありません。「何でもかなうとしたら、本当はどうしたいか」を書きましょう。</p>'}
+  ${lg.length?`<div class="wcard loose"><div class="wh"><b>願望につながっていない目標</b><span class="cap">右の選択で、どの願望の目標かを決めると上に移ります</span></div>${lg.map(goalCard).join('')}</div>`:''}
+  ${loose.length?`<div class="wcard loose"><div class="wh"><b>目標につながっていない計画</b></div>${loose.map(planRow).join('')}</div>`:''}
  </section>
 
  <section class="today"><h2 class="min">今日</h2>
@@ -719,6 +739,7 @@ document.addEventListener('click',e=>{
  if(s.popen){pOpen.has(s.popen)?pOpen.delete(s.popen):pOpen.add(s.popen);render();return}
  if(s.e)openF(s.e);
  else if(s.tg){openSet.has(s.tg)?openSet.delete(s.tg):openSet.add(s.tg);render()}
+ else if(s.add6)openF(null,{parent:s.add6,lv:6});
  else if(s.add)openF(null,{parent:s.add});
  else if(s.new)openF(null,{lv:+s.new});
  else if(s.d)done(s.d);
@@ -736,7 +757,7 @@ document.addEventListener('submit',e=>{const f=e.target;
  if(f.id==='todoAdd'){e.preventDefault();const title=$('td_title').value.trim();if(!title)return;const act=$('td_act').value;
   put({id:newId(6),lv:6,parent:'',title,act,due:$('td_due').value,q:0,imp:2,who:'本人',status:'未着手',created:TODAY,from:'アプリ'},'「'+title+'」を足しました');return}
 });
-document.addEventListener('change',e=>{const id=e.target.dataset.il;if(id){const s=$('ip_'+id);if(s)s.innerHTML=parOpts(+e.target.value,N[id].parent)}});
+document.addEventListener('change',e=>{const lk=e.target.dataset.link;if(lk&&e.target.value){const n=N[lk];if(n)put(Object.assign({},n,{parent:e.target.value}),'願望につなぎました',n);return}const id=e.target.dataset.il;if(id){const s=$('ip_'+id);if(s)s.innerHTML=parOpts(+e.target.value,N[id].parent)}});
 $('tu').onclick=()=>{if(undo)put(undo);undo=null;$('toast').classList.remove('on')};
 
 /* ---- 入力 ---- */
@@ -744,10 +765,10 @@ $('f_lv').innerHTML=[1,2,3,4,5,6].map(k=>`<option value="${k}">${LV[k].n}</optio
 $('f_area').innerHTML='<option value="">—</option>'+AREA.map(a=>`<option>${a}</option>`).join('');
 function fillPar(lv,cur){const c=all().filter(n=>!n.inbox&&n.id!==editId&&(n.lv<lv||(lv===5&&n.lv===5))).sort((a,b)=>a.lv-b.lv||(OPEN(b)-OPEN(a)));
  $('f_par').innerHTML='<option value="">（つながる先なし）</option>'+c.map(n=>`<option value="${esc(n.id)}">${LV[n.lv].n}：${esc(n.title.slice(0,44))}</option>`).join('');$('f_par').value=cur&&c.some(n=>n.id===cur)?cur:''}
-function shape(){const lv=+$('f_lv').value;$('g_goal').hidden=lv!==4;$('g_do').hidden=lv<5;$('f_area').closest('div').hidden=false;
+function shape(){const lv=+$('f_lv').value;$('g_goal').hidden=lv!==4;$('g_do').hidden=lv<5;$('g_plan').hidden=lv<5;$('f_area').closest('div').hidden=false;
  if(lv===3){$('g_goal').hidden=false;['f_term','f_metric','f_kind','f_price'].forEach(i=>$(i).closest('div').hidden=true);$('chk').hidden=true}
  else{['f_term','f_metric','f_kind','f_price'].forEach(i=>$(i).closest('div').hidden=false);$('chk').hidden=false}
- $('f_tl').textContent=lv===4?'題（何を）':lv===5?'題（どうやって・だれと）':lv===6?'題（何をするかを一言で）':'題';
+ $('f_tl').textContent=lv===3?'願望（本当に求めているもの）':lv===4?'目標（どんな状態を達成するか）':lv===5?'計画（何をするか）':lv===6?'行動（今日やることを一言で）':'題';
  $('f_par').closest('div').hidden=lv===1;checks()}
 function checks(){if(+$('f_lv').value!==4)return;const t=$('f_title').value,ok=[['期日がある（いつまでに）',!!$('f_due').value],['数値で測れる（どこまで）',!!$('f_metric').value.trim()],['肯定的な言い方（〜しない、でない）',!!t&&!/しない|やめる|なくす|ない$/.test(t)],['結果だけでなく品質の目標も考えた',!!$('f_kind').value],['代価の先払い（差し出すもの）を決めた',!!$('f_price').value.trim()]];
  $('chk').innerHTML='<li><b>目標の条件</b>（心から望む・具体的ですぐ動ける・数値・肯定的・挑戦できる・期日）</li>'+ok.map(([l,y])=>`<li><span class="${y?'y':'n'}">${y?'✓':'—'}</span> ${l}</li>`).join('')}
@@ -755,13 +776,13 @@ function checks(){if(+$('f_lv').value!==4)return;const t=$('f_title').value,ok=[
 $('f_lv').onchange=()=>{fillPar(+$('f_lv').value,$('f_par').value);shape()};
 function openF(id,pre){
  editId=id||null;const p=pre&&pre.parent&&N[pre.parent];
- const n=id?N[id]:Object.assign({lv:p?Math.min(6,p.lv===5?5:p.lv+1):(pre&&pre.lv)||6,parent:p?p.id:'',imp:2,who:'本人',status:'未着手',q:0,area:p&&p.area||''},pre&&!pre.parent?{}:{});
+ const n=id?N[id]:Object.assign({lv:pre&&pre.lv?pre.lv:p?Math.min(6,p.lv===5?5:p.lv+1):6,parent:p?p.id:'',imp:2,who:'本人',status:'未着手',q:0,area:p&&p.area||''},pre&&!pre.parent?{}:{});
  $('fh').textContent=id?`${LV[n.lv].n}を直す`:`${LV[n.lv].n}を足す`;
  $('f_lv').value=n.lv;fillPar(n.lv,n.parent);
  $('f_title').value=n.title||'';$('f_area').value=n.area||'';$('f_term').value=n.term||'';$('f_metric').value=n.metric||'';$('f_kind').value=n.kind||'';$('f_price').value=n.price||'';
  $('f_due').value=/^\d{4}-\d{2}-\d{2}/.test(n.due||'')?n.due.slice(0,10):'';$('f_q').value=String(+n.q||0);$('f_imp').value=String(imp(n));
  if(![...$('f_who').options].some(o=>o.value===(n.who||'本人')))$('f_who').add(new Option(n.who,n.who));$('f_who').value=n.who||'本人';
- $('f_act').innerHTML='<option value="">（なし）</option>'+acts().map(a=>`<option value="${esc(a.id)}">${esc(a.name)}${+a.q?'（第'+a.q+'象限）':''}</option>`).join('');$('f_act').value=n.act&&A[n.act]?n.act:'';$('f_status').value=n.status||'未着手';$('f_note').value=n.note||'';$('f_child').hidden=!id||n.lv>=6;
+ $('f_act').innerHTML='<option value="">（なし）</option>'+acts().map(a=>`<option value="${esc(a.id)}">${esc(a.name)}${+a.q?'（第'+a.q+'象限）':''}</option>`).join('');$('f_act').value=n.act&&A[n.act]?n.act:'';$('f_freq').value=n.freq||'';$('f_with').value=n.with||'';$('f_status').value=n.status||'未着手';$('f_note').value=n.note||'';$('f_child').hidden=!id||n.lv>=6;
  shape();$('ov').classList.add('on');setTimeout(()=>$('f_title').focus(),30);
 }
 const closeF=()=>{$('ov').classList.remove('on');editId=null;if(dict&&listening)dict.stop().catch(()=>{})};
@@ -772,7 +793,7 @@ $('f_child').onclick=()=>{const id=editId;closeF();openF(null,{parent:id})};
 $('fm').onsubmit=e=>{
  e.preventDefault();const title=$('f_title').value.trim();if(!title)return;
  const lv=+$('f_lv').value,old=editId?N[editId]:null;
- const n=Object.assign({},old||{id:newId(lv),created:TODAY,from:'アプリ'},{lv,parent:lv===1?'':$('f_par').value,title,area:$('f_area').value,term:$('f_term').value,metric:$('f_metric').value.trim(),kind:$('f_kind').value,price:$('f_price').value.trim(),due:$('f_due').value,q:+$('f_q').value,imp:+$('f_imp').value,who:$('f_who').value,act:$('f_act').value,status:$('f_status').value,note:$('f_note').value.trim()});
+ const n=Object.assign({},old||{id:newId(lv),created:TODAY,from:'アプリ'},{lv,parent:lv===1?'':$('f_par').value,title,area:$('f_area').value,term:$('f_term').value,metric:$('f_metric').value.trim(),kind:$('f_kind').value,price:$('f_price').value.trim(),due:$('f_due').value,q:+$('f_q').value,imp:+$('f_imp').value,who:$('f_who').value,freq:$('f_freq').value.trim(),with:$('f_with').value.trim(),act:$('f_act').value,status:$('f_status').value,note:$('f_note').value.trim()});
  if(n.status==='完了'&&!n.doneAt)n.doneAt=TODAY;
  if(n.parent)openSet.add(n.parent);
  put(n);closeF();
