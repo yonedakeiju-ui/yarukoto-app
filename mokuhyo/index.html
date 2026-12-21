@@ -14,17 +14,39 @@ if(q.get('key'))LS.setItem('mk_key',q.get('key'));
 if(q.get('api')||q.get('key'))history.replaceState(null,'',location.pathname+location.hash);
 var API=LS.getItem('mk_api')||'',KEY=LS.getItem('mk_key')||'';
 window.MK_STANDALONE=true;
+/* つなぎ先の入力（はじめのアドレスをそのまま貼ってもよい） 2026-12-21 */
+function setup(msg){
+ if(document.getElementById('mkSet'))return;
+ var d=document.createElement('div');d.id='mkSet';
+ d.style.cssText='position:fixed;inset:0;z-index:99;background:#1f3a5f;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:28px;font-family:"Zen Kaku Gothic New",sans-serif;line-height:1.8;overflow:auto';
+ d.innerHTML='<h1 style="font-size:22px;margin:0 0 12px">目標達成アプリをつなぐ</h1><p style="margin:0">'+(msg||'まだデータの置き場所につながっていません。データは消えていません。')+'</p>'+
+  '<p style="margin:10px 0 0">「はじめのアドレス」（https://yonedakeiju-ui.github.io/… で始まる長いアドレス）を、下に丸ごと貼ってください。</p>'+
+  '<textarea id="mkU" rows="4" style="width:100%;font-size:16px;padding:8px;border-radius:8px;border:0;margin-top:8px" placeholder="ここに貼る"></textarea>'+
+  '<details style="margin-top:8px"><summary>つなぎ先と合言葉を別々に入れる</summary><label>つなぎ先（https://script.google.com/…/exec）<input id="mkA" style="width:100%;font-size:16px;padding:8px;border-radius:8px;border:0"></label><label style="display:block;margin-top:8px">合言葉<input id="mkK" style="width:100%;font-size:16px;padding:8px;border-radius:8px;border:0"></label></details>'+
+  '<p id="mkE" style="color:#ffd0c8;min-height:1.8em;margin:6px 0 0"></p>'+
+  '<button id="mkGo" style="margin-top:6px;min-height:48px;border:0;border-radius:999px;background:#c8341f;color:#fff;font-size:17px;font-weight:700">つなぐ</button>'+
+  (API&&KEY?'<button id="mkNo" style="margin-top:10px;min-height:44px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:none;color:#fff;font-size:15px">とじる</button>':'');
+ document.body.appendChild(d);
+ document.getElementById('mkGo').onclick=function(){
+  var u=document.getElementById('mkU').value.trim(),a=document.getElementById('mkA').value.trim(),k=document.getElementById('mkK').value.trim();
+  if(u){try{var p=new URL(u.replace(/\s+/g,'')).searchParams;a=p.get('api')||a;k=p.get('key')||k}catch(e){}}
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(a)||!k){document.getElementById('mkE').textContent='アドレスが読めませんでした。「?api=」と「&key=」が入った長いアドレスを、そのまま貼ってください。';return}
+  LS.setItem('mk_api',a);LS.setItem('mk_key',k);location.reload()};
+ var n=document.getElementById('mkNo');if(n)n.onclick=function(){d.remove()};
+}
+function onReady(f){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()}
+/* つながらないときは、空の画面のままにせず知らせる */
+function warn(e){onReady(function(){
+ if(document.getElementById('mkWarn'))return;
+ var b=document.createElement('div');b.id='mkWarn';
+ b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:98;background:#c8341f;color:#fff;padding:10px 14px;font:15px/1.6 "Zen Kaku Gothic New",sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+ b.innerHTML='<span style="flex:1;min-width:12em">データの置き場所につながっていません（'+String((e&&e.message)||'返事がありません').replace(/[<>&]/g,'')+'）。データは消えていません。</span><button id="mkRe" style="min-height:40px;border:0;border-radius:999px;background:#fff;color:#c8341f;font-weight:700;padding:0 16px">つなぎ直す</button><button id="mkRt" style="min-height:40px;border:1px solid #fff;border-radius:999px;background:none;color:#fff;padding:0 14px">もう一度</button>';
+ document.body.appendChild(b);
+ document.getElementById('mkRe').onclick=function(){setup('つなぎ先か合言葉を入れ直します。')};
+ document.getElementById('mkRt').onclick=function(){location.reload()};
+})}
 if(!API||!KEY){
- document.addEventListener('DOMContentLoaded',function(){
-  var d=document.createElement('div');
-  d.style.cssText='position:fixed;inset:0;z-index:99;background:#1f3a5f;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:28px;font-family:"Zen Kaku Gothic New",sans-serif;line-height:1.8';
-  d.innerHTML='<h1 style="font-size:22px;margin:0 0 12px">目標達成アプリ</h1><p>はじめに、つなぎ先を入れてください。こけーじゅが送る「はじめのアドレス」を開くと、自動で入ります。</p>'+
-   '<label style="margin-top:14px">つなぎ先（https://script.google.com/…/exec）<input id="mkA" style="width:100%;font-size:16px;padding:8px;border-radius:8px;border:0"></label>'+
-   '<label style="margin-top:10px">合言葉<input id="mkK" style="width:100%;font-size:16px;padding:8px;border-radius:8px;border:0"></label>'+
-   '<button id="mkGo" style="margin-top:18px;min-height:48px;border:0;border-radius:999px;background:#c8341f;color:#fff;font-size:17px;font-weight:700">はじめる</button>';
-  document.body.appendChild(d);
-  document.getElementById('mkGo').onclick=function(){var a=document.getElementById('mkA').value.trim(),k=document.getElementById('mkK').value.trim();if(!a||!k)return;LS.setItem('mk_api',a);LS.setItem('mk_key',k);location.reload()};
- });
+ onReady(function(){setup()});
 }
 function get(action){return fetch(API+'?action='+action+'&key='+encodeURIComponent(KEY),{cache:'no-store'}).then(function(r){return r.json()}).then(chk)}
 function chk(r){if(!r||!r.ok){var e=new Error((r&&r.error)||'つなぎ先から返事がありません');e.code=(r&&r.error==='合言葉が違います')?'not_granted':'server';throw e}return r.data}
@@ -35,7 +57,7 @@ function post(body){body.key=KEY;var p=line.then(function(){return fetch(API,{me
 /* ---- db（Claude の中の db と同じ使い方） ---- */
 var subs={},cache=null,loading=null,last=0;
 function snap(col){var a=(cache&&cache[col])||[];return{docs:a.map(function(v){return{id:String(v.id),data:function(){return v}}})}}
-function load(){if(loading)return loading;loading=get('all').then(function(d){cache=d;last=Date.now();Object.keys(subs).forEach(function(c){subs[c].forEach(function(s){try{s.ok(snap(c))}catch(e){}})})},function(e){Object.keys(subs).forEach(function(c){subs[c].forEach(function(s){if(!cache&&s.ng)try{s.ng(e)}catch(x){}})})}).then(function(){loading=null},function(){loading=null});return loading}
+function load(){if(loading)return loading;loading=get('all').then(function(d){cache=d;last=Date.now();Object.keys(subs).forEach(function(c){subs[c].forEach(function(s){try{s.ok(snap(c))}catch(e){}})})},function(e){if(!cache)warn(e);Object.keys(subs).forEach(function(c){subs[c].forEach(function(s){if(!cache&&s.ng)try{s.ng(e)}catch(x){}})})}).then(function(){loading=null},function(){loading=null});return loading}
 var db={
  collection:function(col){return{onSnapshot:function(ok,ng){(subs[col]=subs[col]||[]).push({ok:ok,ng:ng});if(cache)setTimeout(function(){ok(snap(col))},0);else load();return function(){}}}},
  doc:function(path){var i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1);return{
@@ -45,6 +67,7 @@ var db={
 /* ほかの端末で直した分を取りに行く（画面にもどったとき・2分ごと。書き込みの途中は待つ） */
 function refresh(){if(!API||!KEY||document.hidden||Date.now()-last<20000)return;line.then(load)}
 document.addEventListener('visibilitychange',refresh);setInterval(refresh,120000);
+if(API&&KEY)setTimeout(function(){if(!cache)warn({message:'返事がありません'})},25000);
 
 /* ---- mcp（Google Sheets のつなぎと同じ使い方。シート「やること」「アファメーション」だけ） ---- */
 var mcp={callTool:function(server,tool,a){
@@ -819,7 +842,7 @@ function onEmb(inp){if(inp&&inp.view==='aff'&&!embedAff){embedAff=true;document.
 addEventListener('claude:export',e=>e.detail?.setRows?.('#view',all().filter(n=>!n.inbox).sort((a,b)=>a.lv-b.lv).map(n=>({'階層':LV[n.lv].n,'題':n.title,'つながる先':N[n.parent]?.title||'','分野':n.area||'','期日':n.due||'','数値':n.metric||'','象限':n.lv>=5?'第'+quad(n)+'象限':'','状態':n.status||'','中身':n.note||''}))));
 
 /* ---- バージョンと更新（直すたびに APP_VER を1つ上げ、version.json の ver も同じ数にする） ---- */
-const APP_VER=16,APP_DATE='2026-12-21',APP_NOTE='アイコンのピラミッドを、下の2段を赤にしました';
+const APP_VER=17,APP_DATE='2026-12-21',APP_NOTE='つながっていないときに知らせ、はじめのアドレスを貼るだけでつなげるようにしました';
 let NEWVER=null;
 function drawVer(){$('verTag').textContent='v'+APP_VER;$('verTag').onclick=updateApp;
  $('appver').innerHTML=`<span>いまは <b>v${APP_VER}</b>（${+APP_DATE.slice(5,7)}/${+APP_DATE.slice(8)}）　${esc(APP_NOTE)}</span><button type="button" id="verGo">アプリを最新にする</button>`;$('verGo').onclick=updateApp}
