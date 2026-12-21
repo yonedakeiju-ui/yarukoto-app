@@ -391,6 +391,7 @@ function call(body){
 async function load(){
   setSync('読み込み中…');
   try{const r=await call({action:'all'});if(!r.ok)throw new Error(r.error||'読めませんでした');
+    if(!r.data||!Array.isArray(r.data.tasks))throw new Error('つなぎ先が違います（目標達成アプリのもの）。⚙ から入れ直してください');
     S=norm(r.data);localStorage.setItem('yr_cache',JSON.stringify(S));lastSync=new Date();syncErr='';}
   catch(e){syncErr=e.message;const c=localStorage.getItem('yr_cache');if(c&&!S.tasks.length)S=norm(JSON.parse(c));}
   setSync();render();
@@ -412,7 +413,7 @@ async function save(action,data){
   setSync();
 }
 /* ===== アプリのバージョン（直すたびに1つ上げる。version.json の ver も同じ数にする） ===== */
-const APP_VER=6,APP_DATE='2026-12-21',APP_NOTE='目標達成アプリ・セルフカウンセリングへの入口を、ホーム画面のアプリにつなぎ直しました';
+const APP_VER=7,APP_DATE='2026-12-21',APP_NOTE='目標達成アプリのつなぎ先が入っていたら、知らせるようにしました';
 const GOAL_APP='https://yonedakeiju-ui.github.io/yarukoto-app/mokuhyo/',SELF_APP='https://yonedakeiju-ui.github.io/yarukoto-app/self/';
 let NEWVER=null;
 function checkUpdate(){if(IN_GAS||window.__DEMO__||location.protocol!=='https:')return;
