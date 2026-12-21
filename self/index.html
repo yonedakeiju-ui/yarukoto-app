@@ -138,6 +138,8 @@ main{max-width:820px;margin:auto;padding:18px 20px 60px}
 .afb .rd[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .set{max-width:820px;margin:0 auto;padding:18px 20px;border-bottom:1px solid var(--line);display:grid;gap:12px}
 .set label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.apps{max-width:820px;margin:0 auto;padding:18px 20px 6px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:13px;color:var(--mute)}
+.apps a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
 .appver{max-width:820px;margin:0 auto;padding:0 20px 40px;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .appver button{min-height:40px;padding:0 16px;background:transparent;border:1px solid var(--line);font-size:14px}
 #updbar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;max-width:560px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.3)}
@@ -182,6 +184,7 @@ main{max-width:820px;margin:auto;padding:18px 20px 60px}
 <section id="vWords" hidden><div class="words" id="words"></div><p class="src">2026年12月16日〜18日の研修で青木仁志さんが語った言葉を、録音の文字起こしから抜き出しています。聞き取りの誤りは意味が通るように整えています。</p></section>
 <section id="vHist" hidden><div class="hist" id="hist"><p class="empty">読み込み中…</p></div></section>
 </main>
+<nav class="apps"><span>ほかのアプリ</span><a href="https://yonedakeiju-ui.github.io/yarukoto-app/mokuhyo/">目標達成アプリ ›</a><a href="https://yonedakeiju-ui.github.io/yarukoto-app/">5%リフレクション ›</a></nav>
 <footer class="appver" id="appver"></footer>
 
 <script>
@@ -190,7 +193,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---- バージョン（直すたびに APP_VER を1つ上げ、version.json の ver も同じ数にする） ---- */
-const APP_VER=11,APP_DATE='2026-12-20',APP_NOTE='5%アプリと同じ作りに移しました（ホーム画面の円相から開けます。記録はスプレッドシートへ）';
+const APP_VER=12,APP_DATE='2026-12-21',APP_NOTE='目標達成アプリ・5%リフレクションへの入口を、いちばん下に足しました';
 
 /* 青木社長の言葉（Mori記録 2026/12/16〜18） */
 const W={

@@ -412,8 +412,8 @@ async function save(action,data){
   setSync();
 }
 /* ===== アプリのバージョン（直すたびに1つ上げる。version.json の ver も同じ数にする） ===== */
-const APP_VER=5,APP_DATE='2026-12-20',APP_NOTE='5%専用に。やること・目標・社員・未来は目標達成アプリへ移しました';
-const GOAL_APP='https://claude.ai/artifact/ASBWNdY6YAdTNm15Ld8JXn';
+const APP_VER=6,APP_DATE='2026-12-21',APP_NOTE='目標達成アプリ・セルフカウンセリングへの入口を、ホーム画面のアプリにつなぎ直しました';
+const GOAL_APP='https://yonedakeiju-ui.github.io/yarukoto-app/mokuhyo/',SELF_APP='https://yonedakeiju-ui.github.io/yarukoto-app/self/';
 let NEWVER=null;
 function checkUpdate(){if(IN_GAS||window.__DEMO__||location.protocol!=='https:')return;
   fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(+v.ver>APP_VER){NEWVER=v;showUpd();}}).catch(()=>{});}
@@ -764,7 +764,8 @@ function v5(){
    ${(()=>{const m={};L.forEach(f=>{const c=chainOf(f.link).find(x=>x.v),k=newLinkLabel(f.link)||(c&&c.v.title);if(k)m[k]=(m[k]||0)+1;});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,4);return e.length?`<div class="small" style="margin-top:4px">5%がつながった先：${e.map(([k,n])=>`<b style="color:var(--ink)">${esc(k.slice(0,16))}</b> ${n}`).join('・')}</div>`:'';})()}
    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-f5copy="1">例会の準備用に写す</button><span class="small" style="align-self:center">フォーラムの5%シートと同じ並びで写します</span></div></div>
   ${AREAS.map(a=>{const A=L.filter(f=>f.area===a.n);return A.length?`<h2><span style="color:${a.c}">●</span> ${a.n} <span class="cnt">${A.length}件・${esc(a.q)}</span></h2><div class="list">${A.map(f=>fiveCardHTML(f,{full:1})).join('')}</div>`:'';}).join('')||'<div class="empty" style="margin-top:10px">この期間の5%はまだありません。毎日1つ、1分から。</div>'}
-  <a class="btn ghost" href="${GOAL_APP}" target="_blank" rel="noopener" style="display:flex;justify-content:center;margin-top:16px;text-decoration:none">やること・目標・社員・未来は 目標達成アプリへ ›</a>
+  <a class="btn ghost" href="${GOAL_APP}" style="display:flex;justify-content:center;margin-top:16px;text-decoration:none">やること・目標・社員・未来は 目標達成アプリへ ›</a>
+  <a class="btn ghost" href="${SELF_APP}" style="display:flex;justify-content:center;margin-top:8px;text-decoration:none">セルフカウンセリングへ ›</a>
   <div class="hint" style="margin-top:14px">ここに書くのは、けーじゅさん自身の5%だけ。フォーラムのほかのメンバーの名前や打ち明けた話は書かないでください。</div>`;}
 function fiveOnDay(d){const f=S.fives.find(x=>dateOnly(x.date)===dateOnly(d));return f?` → <a data-f5="${esc(f.id)}" style="color:var(--navy);text-decoration:underline">${esc(f.title||'その日の5%')}</a>`:'';}
 /* 書く（1問ずつ） */

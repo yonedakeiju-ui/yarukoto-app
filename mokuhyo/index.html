@@ -286,6 +286,8 @@ select.link{margin-top:8px;width:auto;max-width:100%}
 .kinds button[aria-pressed=true]{background:var(--ai);color:#fff;border-color:var(--ai)}
 .sync{font-size:13px;color:var(--mute)}
 .verTag{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;font-size:12px;padding:2px 10px;min-height:28px}
+.apps .wrap{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:18px 0 6px;font-size:13px;color:var(--mute)}
+.apps a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
 .appver{padding-bottom:40px;font-size:13px;color:var(--mute)}
 .appver .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
 .appver button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px}
@@ -309,6 +311,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   </nav>
 </div></header>
 <main class="band"><div class="wrap" id="view"></div></main>
+<nav class="band apps"><div class="wrap"><span>ほかのアプリ</span><a href="https://yonedakeiju-ui.github.io/yarukoto-app/">5%リフレクション ›</a><a href="https://yonedakeiju-ui.github.io/yarukoto-app/self/">セルフカウンセリング ›</a></div></nav>
 <footer class="band appver"><div class="wrap" id="appver"></div></footer>
 
 <div class="ov" id="ov"><form class="dlg" id="fm">
@@ -816,7 +819,7 @@ function onEmb(inp){if(inp&&inp.view==='aff'&&!embedAff){embedAff=true;document.
 addEventListener('claude:export',e=>e.detail?.setRows?.('#view',all().filter(n=>!n.inbox).sort((a,b)=>a.lv-b.lv).map(n=>({'階層':LV[n.lv].n,'題':n.title,'つながる先':N[n.parent]?.title||'','分野':n.area||'','期日':n.due||'','数値':n.metric||'','象限':n.lv>=5?'第'+quad(n)+'象限':'','状態':n.status||'','中身':n.note||''}))));
 
 /* ---- バージョンと更新（直すたびに APP_VER を1つ上げ、version.json の ver も同じ数にする） ---- */
-const APP_VER=14,APP_DATE='2026-12-20',APP_NOTE='作り直し：ピラミッド（理念から今日まで）・プライオリティマネジメント・やること の3つのタブに';
+const APP_VER=15,APP_DATE='2026-12-21',APP_NOTE='5%リフレクション・セルフカウンセリングへの入口を、いちばん下に足しました';
 let NEWVER=null;
 function drawVer(){$('verTag').textContent='v'+APP_VER;$('verTag').onclick=updateApp;
  $('appver').innerHTML=`<span>いまは <b>v${APP_VER}</b>（${+APP_DATE.slice(5,7)}/${+APP_DATE.slice(8)}）　${esc(APP_NOTE)}</span><button type="button" id="verGo">アプリを最新にする</button>`;$('verGo').onclick=updateApp}
