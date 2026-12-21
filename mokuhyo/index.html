@@ -29,7 +29,7 @@ function setup(msg){
  document.body.appendChild(d);
  document.getElementById('mkGo').onclick=function(){
   var u=document.getElementById('mkU').value.trim(),a=document.getElementById('mkA').value.trim(),k=document.getElementById('mkK').value.trim();
-  if(u){try{var p=new URL(u.replace(/\s+/g,'')).searchParams;a=p.get('api')||a;k=p.get('key')||k}catch(e){}}
+  if(u){try{var uu=new URL(u.replace(/\s+/g,''));if(/github\.io$/.test(uu.hostname)&&uu.pathname.indexOf('/mokuhyo')<0){document.getElementById('mkE').textContent='これは5%アプリのアドレスです。目標達成アプリのアドレス（…/yarukoto-app/mokuhyo/?api= で始まるもの）を貼ってください。';return}var p=uu.searchParams;a=p.get('api')||a;k=p.get('key')||k}catch(e){}}
   if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(a)||!k){document.getElementById('mkE').textContent='アドレスが読めませんでした。「?api=」と「&key=」が入った長いアドレスを、そのまま貼ってください。';return}
   LS.setItem('mk_api',a);LS.setItem('mk_key',k);location.replace(location.pathname)};
  var n=document.getElementById('mkNo');if(n)n.onclick=function(){d.remove()};
@@ -57,7 +57,7 @@ function post(body){body.key=KEY;var p=line.then(function(){return fetch(API,{me
 /* ---- db（Claude の中の db と同じ使い方） ---- */
 var subs={},cache=null,loading=null,last=0;
 function snap(col){var a=(cache&&cache[col])||[];return{docs:a.map(function(v){return{id:String(v.id),data:function(){return v}}})}}
-function load(){if(loading)return loading;loading=get('all').then(function(d){cache=d;last=Date.now();Object.keys(subs).forEach(function(c){subs[c].forEach(function(s){try{s.ok(snap(c))}catch(e){}})})},function(e){if(!cache)warn(e);Object.keys(subs).forEach(function(c){subs[c].forEach(function(s){if(!cache&&s.ng)try{s.ng(e)}catch(x){}})})}).then(function(){loading=null},function(){loading=null});return loading}
+function load(){if(loading)return loading;loading=get('all').then(function(d){if(!d||!Array.isArray(d.node)){var e=new Error('つなぎ先が目標達成アプリのものではありません');e.wrong=true;e.code='server';throw e}return d}).then(function(d){cache=d;last=Date.now();Object.keys(subs).forEach(function(c){subs[c].forEach(function(s){try{s.ok(snap(c))}catch(e){}})})},function(e){if(e&&e.wrong){onReady(function(){setup('いまのつなぎ先は、目標達成アプリのものではありません（5%アプリのつなぎ先のようです）。データは消えていません。目標達成アプリの「はじめのアドレス」（…/yarukoto-app/mokuhyo/?api= で始まるもの）を貼り直してください。')})}else if(!cache)warn(e);Object.keys(subs).forEach(function(c){subs[c].forEach(function(s){if(!cache&&s.ng)try{s.ng(e)}catch(x){}})})}).then(function(){loading=null},function(){loading=null});return loading}
 var db={
  collection:function(col){return{onSnapshot:function(ok,ng){(subs[col]=subs[col]||[]).push({ok:ok,ng:ng});if(cache)setTimeout(function(){ok(snap(col))},0);else load();return function(){}}}},
  doc:function(path){var i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1);return{
@@ -842,7 +842,7 @@ function onEmb(inp){if(inp&&inp.view==='aff'&&!embedAff){embedAff=true;document.
 addEventListener('claude:export',e=>e.detail?.setRows?.('#view',all().filter(n=>!n.inbox).sort((a,b)=>a.lv-b.lv).map(n=>({'階層':LV[n.lv].n,'題':n.title,'つながる先':N[n.parent]?.title||'','分野':n.area||'','期日':n.due||'','数値':n.metric||'','象限':n.lv>=5?'第'+quad(n)+'象限':'','状態':n.status||'','中身':n.note||''}))));
 
 /* ---- バージョンと更新（直すたびに APP_VER を1つ上げ、version.json の ver も同じ数にする） ---- */
-const APP_VER=18,APP_DATE='2026-12-21',APP_NOTE='開いたときに白い画面になることがあったのを直しました';
+const APP_VER=19,APP_DATE='2026-12-21',APP_NOTE='5%アプリのつなぎ先につながっていたら、知らせて入れ直せるようにしました';
 let NEWVER=null;
 function drawVer(){$('verTag').textContent='v'+APP_VER;$('verTag').onclick=updateApp;
  $('appver').innerHTML=`<span>いまは <b>v${APP_VER}</b>（${+APP_DATE.slice(5,7)}/${+APP_DATE.slice(8)}）　${esc(APP_NOTE)}</span><button type="button" id="verGo">アプリを最新にする</button>`;$('verGo').onclick=updateApp}
