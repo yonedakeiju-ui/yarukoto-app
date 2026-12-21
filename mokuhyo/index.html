@@ -329,7 +329,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <a href="#pyramid" data-v="pyramid">ピラミッド</a>
     <a href="#priority" data-v="priority">プライオリティマネジメント</a>
     <a href="#todo" data-v="todo">やること</a>
-    <a href="#people" data-v="people">社員</a>
+    <!-- 社員タブは 2026-12-21 けーじゅさんの希望でいったん外した（データ person・contact は残す） -->
     <a href="#inbox" data-v="inbox">受信箱 <span class="cnt" id="ibc" hidden></span></a>
   </nav>
 </div></header>
@@ -501,7 +501,7 @@ function vHome(){
    <p class="cap" id="nsave"></p>
    <div class="sum2"><div><b>${nd}</b><small>今日できた計画</small></div><div><b>${ng}</b><small>やっている</small></div><div><b>${p.length-nd-ng}</b><small>まだ</small></div></div>
    <div class="card"><h3>朝：理念・ビジョン・アファメーションを読む</h3><button class="sm ${day.plan?'ok':''}" id="readBtn">${day.plan?'✓ 読みました':'読んだ'}</button></div>
-   ${hitokoeHTML()}
+   <!-- 今日のひと声（社員）は 2026-12-21 いったん外した -->
   </div><div>
    <div class="card"><h3>夜：今日の行動は、目標達成に効果的だったか</h3>
     <div class="five" role="group" aria-label="自己評価">${[1,2,3,4,5].map(x=>`<button data-sc="${x}" aria-pressed="${day.score===x}">${x}</button>`).join('')}</div>
@@ -711,7 +711,7 @@ function render(){
  if(view==='pyramid')bindDay();
  emitAff();
 }
-function route(){const h=location.hash.slice(1);view=embedAff?'aff':['pyramid','priority','todo','inbox','people','aff'].includes(h)?h:'pyramid';render()}
+function route(){const h=location.hash.slice(1);view=embedAff?'aff':['pyramid','priority','todo','inbox','aff'].includes(h)?h:'pyramid';render()}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 
 /* ---- 保存 ---- */
@@ -842,7 +842,7 @@ function onEmb(inp){if(inp&&inp.view==='aff'&&!embedAff){embedAff=true;document.
 addEventListener('claude:export',e=>e.detail?.setRows?.('#view',all().filter(n=>!n.inbox).sort((a,b)=>a.lv-b.lv).map(n=>({'階層':LV[n.lv].n,'題':n.title,'つながる先':N[n.parent]?.title||'','分野':n.area||'','期日':n.due||'','数値':n.metric||'','象限':n.lv>=5?'第'+quad(n)+'象限':'','状態':n.status||'','中身':n.note||''}))));
 
 /* ---- バージョンと更新（直すたびに APP_VER を1つ上げ、version.json の ver も同じ数にする） ---- */
-const APP_VER=19,APP_DATE='2026-12-21',APP_NOTE='5%アプリのつなぎ先につながっていたら、知らせて入れ直せるようにしました';
+const APP_VER=20,APP_DATE='2026-12-21',APP_NOTE='社員タブをいったん外しました';
 let NEWVER=null;
 function drawVer(){$('verTag').textContent='v'+APP_VER;$('verTag').onclick=updateApp;
  $('appver').innerHTML=`<span>いまは <b>v${APP_VER}</b>（${+APP_DATE.slice(5,7)}/${+APP_DATE.slice(8)}）　${esc(APP_NOTE)}</span><button type="button" id="verGo">アプリを最新にする</button>`;$('verGo').onclick=updateApp}
