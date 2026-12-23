@@ -1,7 +1,7 @@
 // 目標達成アプリ：画面の部品だけを手元に置く（データは置かない）
 // いつもネットの最新を先に取りに行き、つながらないときだけ手元の分を出す
 // 2026-12-21 v18: ページを開くとき（navigate）に白い画面になることがあったので、取り方を直した
-const C='mk-v8';
+const C='mk-v9';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
