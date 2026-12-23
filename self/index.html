@@ -104,6 +104,8 @@ main{max-width:820px;margin:auto;padding:18px 20px 60px}
 .cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .cats button{background:transparent;border:1px solid var(--line);color:var(--ink);min-height:42px;padding:0 20px}
 .cats button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.catq{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 14px;font-size:14px;line-height:1.6}
+.catq dt{font-weight:600}.catq dd{margin:0}.catq small{font-size:13px;color:var(--mute)}
 .theme input{font:inherit;font-size:17px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 2px;width:100%;border-radius:0}
 .theme input:focus{outline:none;border-bottom-color:var(--acc)}
 .tag{display:inline-block;font-size:12px;color:var(--acc);background:var(--accs);border-radius:999px;padding:0 10px;margin-right:8px;line-height:22px;vertical-align:1px}
@@ -193,7 +195,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---- バージョン（直すたびに APP_VER を1つ上げ、version.json の ver も同じ数にする） ---- */
-const APP_VER=12,APP_DATE='2026-12-21',APP_NOTE='目標達成アプリ・5%リフレクションへの入口を、いちばん下に足しました';
+const APP_VER=13,APP_DATE='2026-12-23',APP_NOTE='分け方を5%リフレクションと同じ Work・Family・Personal にそろえました';
 
 /* 青木社長の言葉（Mori記録 2026/12/16〜18） */
 const W={
@@ -249,9 +251,16 @@ const RKEYS=STEPS.flatMap(s=>(s.rate||[]).map(x=>x[0]));
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const TODAY=dkey(new Date());
-const CATS=['仕事','家族','個人'];
+/* 分け方は5%アプリと同じ（EO の 5% リフレクションの3つの領域）。5%アプリの CATS を直したら、ここもそろえる */
+const CATS=[
+ {n:'Work',j:'していること',q:'何をしていたか',ex:'仕事・PTA・送り迎え'},
+ {n:'Family',j:'誰と・誰のため',q:'誰と共に・誰のためにしていたか',ex:'家族・社員・仲間'},
+ {n:'Personal',j:'どんな自分',q:'それをしていたのは、どんな自分か',ex:'考え・感情・反応の癖'}];
+/* v12 までの記録（仕事・家族・個人）は読みかえる */
+const OLDCAT={'仕事':'Work','家族':'Family','個人':'Personal'};
+const fixCat=c=>OLDCAT[c]||c||'';
 const blank=()=>Object.fromEntries([['cat',''],['theme',''],['five',false],['affRead',false],['sent',[]],...KEYS.map(k=>[k,'']),...RKEYS.map(k=>[k,0])]);
-const copyDay=r=>{const a=blank();a.cat=r.cat||'';a.theme=r.theme||'';a.five=!!r.five;a.affRead=!!r.affRead;a.sent=Array.isArray(r.sent)?r.sent:[];KEYS.forEach(k=>a[k]=r[k]||'');RKEYS.forEach(k=>a[k]=+r[k]||0);a.updated=+r.updated||0;return a};
+const copyDay=r=>{const a=blank();a.cat=fixCat(r.cat);a.theme=r.theme||'';a.five=!!r.five;a.affRead=!!r.affRead;a.sent=Array.isArray(r.sent)?r.sent:[];KEYS.forEach(k=>a[k]=r[k]||'');RKEYS.forEach(k=>a[k]=+r[k]||0);a.updated=+r.updated||0;return a};
 const themeLine=r=>(r.cat||r.theme)?`${r.cat?`<span class="tag">${esc(r.cat)}</span>`:''}${esc(r.theme||'')}`:'';
 let S={step:0,a:blank(),date:TODAY};
 const dayNo=Math.floor(new Date(TODAY+'T00:00:00').getTime()/864e5);
@@ -265,6 +274,7 @@ const LS='sc-days',LSD='sc-dirty',LSA='sc-aff';
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')??d}catch{return d}};
 const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let days=jget(LS,{}),dirty=new Set(jget(LSD,[])),AFF=jget(LSA,{});
+Object.values(days).forEach(r=>{if(r)r.cat=fixCat(r.cat)});
 
 /* ---- スプレッドシートへのつなぎ（5%アプリと同じ Apps Script） ---- */
 (function(){const p=new URLSearchParams(location.search);let ch=false;
@@ -276,7 +286,7 @@ let online='wait';
 async function gasGet(){const c=cfg();const r=await fetch(c.api+'?action=scAll&key='+encodeURIComponent(c.key),{cache:'no-store'});return r.json()}
 async function gasPost(body){const c=cfg();const r=await fetch(c.api,{method:'POST',body:JSON.stringify(Object.assign({key:c.key},body))});return r.json()}
 const toRow=(date,a)=>{const o={id:date,date,cat:a.cat||'',theme:a.theme||'',five:a.five?'1':'',affRead:a.affRead?'1':'',sent:JSON.stringify(a.sent||[]),updated:String(a.updated||Date.now())};KEYS.forEach(k=>o[k]=a[k]||'');RKEYS.forEach(k=>o[k]=a[k]?String(a[k]):'');return o};
-const fromRow=r=>{const a=blank();a.cat=r.cat||'';a.theme=r.theme||'';a.five=r.five==='1';a.affRead=r.affRead==='1';try{a.sent=JSON.parse(r.sent||'[]')}catch{a.sent=[]}KEYS.forEach(k=>a[k]=r[k]||'');RKEYS.forEach(k=>a[k]=+r[k]||0);a.updated=+r.updated||0;return a};
+const fromRow=r=>{const a=blank();a.cat=fixCat(r.cat);a.theme=r.theme||'';a.five=r.five==='1';a.affRead=r.affRead==='1';try{a.sent=JSON.parse(r.sent||'[]')}catch{a.sent=[]}KEYS.forEach(k=>a[k]=r[k]||'');RKEYS.forEach(k=>a[k]=+r[k]||0);a.updated=+r.updated||0;return a};
 function banner(){const b=$('banner'),c=cfg();
  if(!c.api||!c.key){b.hidden=false;b.textContent='まだスプレッドシートにつながっていません。右上の ⚙ から「つなぎ先」と「合言葉」を入れてください（5%アプリの ⚙ にあるものと同じです）。入れるまでは、この端末にだけ保存します。';return}
  if(online==='ok'&&!scOK){b.hidden=false;b.textContent='アファメーションはつながっています。セルフカウンセリングの記録は、つなぎ先にまだ受け口がないため、この端末に保存しています（受け口を足すと、たまった分もまとめて送ります）。';return}
@@ -354,7 +364,7 @@ function render(){
   if(st.c)body+=`<div class="chk"><b>自己評価の質問</b>${st.c.map(x=>`<p>${esc(x)}?</p>`).join('')}<p class="cv">${esc(st.cv)}</p></div>`;
   if(s===3)body+=`<div class="todo"><b>やること帳へ送る</b><p class="tdh">ここで決めた行動を、目標達成アプリの受信箱へ送ります。</p><input id="tdT" placeholder="例：月曜の朝、○○さんに意見を聞く" aria-label="やること"><div class="tdr"><label>期限<input type="date" id="tdD"></label><div class="imp3" role="group" aria-label="重要度">${[[3,'高'],[2,'中'],[1,'低']].map(([v,n])=>`<button data-imp="${v}" aria-pressed="${v===3}">${n}</button>`).join('')}</div></div><button class="pri" id="tdGo">送る</button>${S.a.sent.length?`<ul class="sent">${S.a.sent.map(x=>`<li>${esc(x.title)}${x.due?`<span>${esc(x.due.slice(5).replace('-','/'))}まで</span>`:''}${x.ok===false?'<span>（まだ送れていません）</span>':''}</li>`).join('')}</ul>`:''}</div>`;
   if(st.rate)body=`<div class="rate">${st.rate.map(([k,n,l])=>`<div><div class="rl"><span>${esc(n)}</span>${esc(l)}</div><div class="six" role="group" aria-label="${esc(n)}">${[1,2,3,4,5,6].map(v=>`<button data-k="${k}" data-v="${v}" aria-pressed="${S.a[k]===v}">${v}</button>`).join('')}</div></div>`).join('')}</div>`;
-  const th=s===0?`<div class="theme"><div class="tl">今日のテーマ</div><div class="cats" role="group" aria-label="分野">${CATS.map(x=>`<button data-c="${x}" aria-pressed="${S.a.cat===x}">${x}</button>`).join('')}</div><input id="f_theme" placeholder="何について向き合いますか？" value="${esc(S.a.theme)}" aria-label="テーマ"></div>`:'';
+  const th=s===0?`<div class="theme"><div class="tl">今日のテーマ</div><div class="cats" role="group" aria-label="Work・Family・Personal">${CATS.map(x=>`<button data-c="${x.n}" aria-pressed="${S.a.cat===x.n}">${x.n}</button>`).join('')}</div><dl class="catq">${CATS.map(x=>`<dt>${x.n}</dt><dd>${x.q}<small>（${x.ex}）</small></dd>`).join('')}</dl><input id="f_theme" placeholder="何について向き合いますか？" value="${esc(S.a.theme)}" aria-label="テーマ"></div>`:'';
   c.innerHTML=`${th}<div class="no"><span class="k">${s+1}</span><h2>${esc(st.t)}</h2></div>
   <figure class="voice"><figcaption>青木社長の言葉</figcaption>${st.v.map(k=>quote(k)).join('')}</figure>${body}
   <div class="row">${s?'<button class="sec" id="back">戻る</button>':''}<button class="pri" id="next">${s===STEPS.length-1?'完了':'次へ'}</button><span class="st" id="st"></span></div>`;
@@ -393,7 +403,7 @@ function drawHist(){
  const all=Object.keys(days).filter(k=>filled(days[k])).sort().reverse(),h=$('hist');
  if(!all.length){h.innerHTML='<p class="empty">まだ記録はありません。</p>';return}
  const ks=all.filter(k=>!hf||(hf==='5%'?days[k].five:days[k].cat===hf));
- h.innerHTML=`<div class="cats hf">${['',...CATS,'5%'].map(x=>`<button data-f="${x}" aria-pressed="${hf===x}">${x==='5%'?'★ 5%候補':x||'すべて'}</button>`).join('')}</div>`+(ks.length?'':'<p class="empty">この分野の記録はまだありません。</p>')+ks.map(k=>{const r=days[k],[y,m,d]=k.split('-');const w='日月火水木金土'[new Date(+y,m-1,+d).getDay()];
+ h.innerHTML=`<div class="cats hf">${['',...CATS.map(x=>x.n),'5%'].map(x=>`<button data-f="${x}" aria-pressed="${hf===x}">${x==='5%'?'★ 5%候補':x||'すべて'}</button>`).join('')}</div>`+(ks.length?'':'<p class="empty">この領域の記録はまだありません。</p>')+ks.map(k=>{const r=days[k],[y,m,d]=k.split('-');const w='日月火水木金土'[new Date(+y,m-1,+d).getDay()];
   return `<article><time>${+m}月${+d}日（${w}）</time>${r.five?'<span class="star">★ 5%候補</span>':''}${r.affRead?'<span class="star">✦ アファメーション</span>':''}${themeLine(r)?`<div class="ht">${themeLine(r)}</div>`:''}<p class="lead">${esc(r.trueWant||r.want||r.better||'')}</p>
   <details><summary>くわしく見る</summary><dl class="sum">${rateSum(r)}${STEPS.filter(s=>s.q).map(s=>s.q.filter(x=>r[x[0]]).map(x=>`<dt>${esc(x[1])}</dt><dd>${esc(r[x[0]])}</dd>`).join('')).join('')}${Array.isArray(r.sent)&&r.sent.length?`<dt>やること帳へ送った行動</dt><dd>${r.sent.map(x=>esc(x.title)).join('\n')}</dd>`:''}</dl></details></article>`}).join('');
  h.querySelectorAll('.hf button').forEach(b=>b.onclick=()=>{hf=b.dataset.f;drawHist()});
